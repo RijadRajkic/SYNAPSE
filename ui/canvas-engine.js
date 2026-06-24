@@ -5672,7 +5672,7 @@ class CanvasEngine {
         ctx.clearRect(0, 0, canvas.width, canvas.height);
 
         if (!this.webglEnabled) {
-            ctx.fillStyle = '#1e1e1e';
+            ctx.fillStyle = this._cssVar('--canvas-bg', '#1e1e1e');
             ctx.fillRect(0, 0, canvas.width, canvas.height);
         }
 
@@ -6690,6 +6690,15 @@ class CanvasEngine {
         }
     }
 
+    _cssVar(name, fallback) {
+        // Canvas 2D can't consume CSS var() directly — resolve it from :root so the
+        // canvas follows the VS Code editor theme (gruvbox fallback outside VS Code).
+        try {
+            const v = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+            return v || fallback;
+        } catch (e) { return fallback; }
+    }
+
     renderGrid() {
         const gridSize = this.GRID_SNAP_SIZE || 40;
         const zoom = this.transform.zoom;
@@ -6697,7 +6706,7 @@ class CanvasEngine {
 
         this.ctx.beginPath();
         const theme = (typeof SYNAPSE_THEME !== 'undefined') ? SYNAPSE_THEME : null;
-        const gridColor = (theme && theme.COLORS && theme.COLORS.GRID) ? theme.COLORS.GRID : '#333333';
+        const gridColor = this._cssVar('--grid', (theme && theme.COLORS && theme.COLORS.GRID) ? theme.COLORS.GRID : '#333333');
         this.ctx.strokeStyle = gridColor;
         this.ctx.lineWidth = Math.max(1 / zoom, 0.5);
 
@@ -7228,12 +7237,20 @@ class CanvasEngine {
         const isSelected = this.selectedNodes.has(node);
         const isHovered = this.hoveredNode === node;
 
-        const isPartofActivePath = isSelected || isHovered || Array.from(this.selectedNodes).some(n => {
-            return this.edges.some(e => (e.from === n.id && e.to === node.id) || (e.from === node.id && e.to === n.id));
-        }) || (this.hoveredEdge && (this.hoveredEdge.from === node.id || this.hoveredEdge.to === node.id));
+        // [Batch 2] Focus mode: only run the neighbour scan when something is actually
+        // hovered/selected (a perf win at rest), then deep-dim everything off the active subgraph.
+        const hasFocus = (this.selectedNodes && this.selectedNodes.size > 0) || !!this.hoveredNode || !!this.hoveredEdge;
+        let isPartofActivePath = isSelected || isHovered;
+        if (hasFocus && !isPartofActivePath) {
+            isPartofActivePath = Array.from(this.selectedNodes).some(n => {
+                return this.edges.some(e => (e.from === n.id && e.to === node.id) || (e.from === node.id && e.to === n.id));
+            }) || (this.hoveredNode && this.edges.some(e => (e.from === this.hoveredNode.id && e.to === node.id) || (e.from === node.id && e.to === this.hoveredNode.id)))
+              || (this.hoveredEdge && (this.hoveredEdge.from === node.id || this.hoveredEdge.to === node.id));
+        }
 
         let opacity = node.visual?.opacity || 0.4;
         if (isPartofActivePath) opacity = 1.0;
+        else if (hasFocus) opacity = 0.15;
         this.ctx.globalAlpha = opacity;
 
         // 1. 상태별 특수 효과 계산
@@ -7954,7 +7971,7 @@ class CanvasEngine {
 
         // [v0.3.29] Mathematical Parity with WebGL Bundling (Perpendicular Normal Vector)
         const isBundlingEnabled = window.enableEdgeBundling !== false && !window.forceStraightEdges;
-        const edgeCountThreshold = 20; 
+        const edgeCountThreshold = 8; // [Batch 2] bundle sooner so medium graphs also get curved routing
         const safeDist = Math.max(dist, 1.0); 
         
         // Normal vector for perpendicular offset
@@ -8010,8 +8027,21 @@ class CanvasEngine {
         this.ctx.lineWidth = isSelected || isHovered ? (calculatedLineWidth + 2.5) : calculatedLineWidth;
         // [v0.3.28-fix] Aggressive alpha boost. Anti-aliasing reduces perceived opacity significantly.
         // Base WebGL alpha is 0.5, but WebGL doesn't AA. In Canvas2D we need at least 0.85 to see it clearly against dark bg.
-        let baseAlpha = this.transform.zoom < 0.8 ? 0.95 : 0.75;
-        let finalAlpha = isSelected || isHovered ? 1.0 : (isBundled ? Math.max(0.4, baseAlpha - 0.2) : (isPathSelected ? Math.min(1.0, baseAlpha + 0.1) : baseAlpha));
+        // [Batch 2] Zoom-responsive opacity: fade the edge wall as you zoom out, stay solid up close;
+        // and when a node is focused, deep-dim edges that aren't on its subgraph.
+        const _z = this.transform.zoom;
+        const _edgeFocus = (this.selectedNodes && this.selectedNodes.size > 0) || !!this.hoveredNode || !!this.hoveredEdge;
+        let baseAlpha = Math.max(0.12, Math.min(0.85, 0.12 + _z * 0.7));
+        let finalAlpha;
+        if (isSelected || isHovered) {
+            finalAlpha = 1.0;
+        } else if (isPathSelected) {
+            finalAlpha = Math.min(1.0, baseAlpha + 0.25);
+        } else if (_edgeFocus) {
+            finalAlpha = baseAlpha * 0.12;
+        } else {
+            finalAlpha = isBundled ? Math.max(0.10, baseAlpha - 0.15) : baseAlpha;
+        }
         
         if (isEdgeHidden && isPathSelected) finalAlpha = 0.3;
         if (this.focusTopNodes && !isPathSelected) {
