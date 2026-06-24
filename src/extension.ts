@@ -36,6 +36,7 @@ import { BillingManager } from './core/BillingManager';
 import { ReportExporter } from './core/ReportExporter';
 import { AiOrchestrator } from './core/AiOrchestrator';
 import { ArchitectureExplorerProvider } from './explorer/ArchitectureExplorer';
+import { registerAiCommands } from './core/ai/AiCommands';
 
 import { RuleEngine } from './core/RuleEngine';
 import { graphModel } from './core/GraphModel';
@@ -48,6 +49,10 @@ import { RuntimeInitializer } from './core/collaboration/RuntimeInitializer';
 export async function activate(context: vscode.ExtensionContext) {
     Logger.initialize(context);
     Logger.info('Extension activation started');
+
+    // Claude-powered AI commands (explain / chat / refactors / doc). Registered
+    // early and unconditionally; each resolves the workspace lazily on invocation.
+    registerAiCommands(context);
     const orchestrator = new BlacklistOrchestrator(graphModel);
 
     try {
