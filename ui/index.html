@@ -7,13 +7,14 @@
     <title>SYNAPSE - Visual Architecture Engine</title>
     <style>
         :root {
-            --bg-dark: #1d2021;
-            --bg-panel: #282828;
-            --bg-hover: #3c3836;
-            --fg-main: #ebdbb2;
-            --fg-dim: #a89984;
-            --accent: #b8bb26;
-            --border: #3c3836;
+            color-scheme: light dark;
+            --bg-dark: var(--vscode-editor-background, #1d2021);
+            --bg-panel: var(--vscode-editorWidget-background, #282828);
+            --bg-hover: var(--vscode-list-hoverBackground, #3c3836);
+            --fg-main: var(--vscode-editor-foreground, #ebdbb2);
+            --fg-dim: var(--vscode-descriptionForeground, #a89984);
+            --accent: var(--vscode-focusBorder, #b8bb26);
+            --border: var(--vscode-panel-border, #3c3836);
             --dtr-violet: #8A2BE2;
             --dtr-emerald: #50C878;
             --dtr-skyblue: #87CEEB;
@@ -89,7 +90,7 @@
 
         .btn {
             padding: 6px 14px;
-            background: #3c3836;
+            background: var(--vscode-button-secondaryBackground, #3c3836);
             color: var(--fg-main);
             border: none;
             border-right: 1px solid #504945;
@@ -1256,6 +1257,15 @@ Please wait until harvesting completes.</p>
             </div>
         </div>
 
+        <!-- AI Menu -->
+        <div class="toolbar-divider"></div>
+        <div class="btn-group" id="ai-button-group" title="AI Architecture Assistant">
+            <button class="btn" id="btn-ai-explain" title="Explain the project architecture using AI">✨ Explain</button>
+            <button class="btn" id="btn-ai-ask" title="Open the AI chat to ask about your architecture">💬 Ask</button>
+            <button class="btn" id="btn-ai-refactors" title="Get AI-suggested refactors">🛠️ Refactors</button>
+            <button class="btn" id="btn-ai-doc" title="Generate an architecture document with AI">📄 Doc</button>
+        </div>
+
         <div style="flex: 1"></div>
 
         <!-- Snap Shot Menu -->
@@ -2007,6 +2017,21 @@ Please wait until harvesting completes.</p>
                 } else {
                     alert('Rules are defined in RULES.md in the project root.');
                 }
+            });
+
+            // AI Architecture Assistant buttons -> host commands
+            const aiButtonCommands = {
+                'btn-ai-explain': 'synapse.explainArchitecture',
+                'btn-ai-ask': 'synapse.openChat',
+                'btn-ai-refactors': 'synapse.suggestRefactors',
+                'btn-ai-doc': 'synapse.generateArchitectureDoc'
+            };
+            Object.keys(aiButtonCommands).forEach((btnId) => {
+                document.getElementById(btnId)?.addEventListener('click', () => {
+                    if (typeof window.vscode !== 'undefined') {
+                        vscode.postMessage({ command: 'runCommand', commandId: aiButtonCommands[btnId] });
+                    }
+                });
             });
 
             // REC button: linked to the CTRL+ALT+M toggle

@@ -250,6 +250,22 @@ export class CanvasPanel {
             case 'alert':
                 vscode.window.showInformationMessage(message.text);
                 return;
+            case 'runCommand': {
+                // Allowlist of AI commands that the webview is permitted to trigger.
+                // Never execute arbitrary command ids supplied by the webview.
+                const allowedCommandIds = [
+                    'synapse.explainArchitecture',
+                    'synapse.openChat',
+                    'synapse.suggestRefactors',
+                    'synapse.generateArchitectureDoc'
+                ];
+                if (typeof message.commandId === 'string' && allowedCommandIds.includes(message.commandId)) {
+                    await vscode.commands.executeCommand(message.commandId);
+                } else {
+                    Logger.warn(`[CanvasPanel] Ignored runCommand for disallowed commandId: ${message.commandId}`);
+                }
+                return;
+            }
             case 'nodeSelected':
                 this.handleNodeSelected(message.node);
                 return;
