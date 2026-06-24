@@ -934,6 +934,10 @@ class CanvasEngine {
             offsetY: 0
         };
 
+        // [pan controls] Figma-style pan mode state
+        this.isSpacePanMode = false; // toggled by pressing 'M'
+        this.spaceHeld = false;      // true while Space is held
+
         // [v0.2.20] Loop guard initialization
         this.isAnimationLoopActive = false;
         this._loopRunning = false; // [v0.2.24] Robust loop protection
@@ -2286,6 +2290,15 @@ class CanvasEngine {
             this.dragStart = { x: e.offsetX, y: e.offsetY };
             this.dragStartAbsolute = { x: e.offsetX, y: e.offsetY }; // [v0.2.20 Fix] Added for jitter tracking
 
+            // [pan] Middle-mouse drag, or Space-hold / M-toggle pan mode: pan the canvas
+            // regardless of what's under the cursor (Figma-style). Reuses the isPanning path.
+            if (e.button === 1 || this.spaceHeld || this.isSpacePanMode) {
+                e.preventDefault();
+                this.isPanning = true;
+                this.canvas.style.cursor = 'grabbing';
+                return;
+            }
+
             // 1.1 [v0.3.09_fix] Priority 1: Interactive Badges (Confirm/Delete)
             // Checked before nodes/clusters to prevent interception when badges are close/overlap.
             if (this._confirmBadgeHits) {
@@ -2681,6 +2694,22 @@ class CanvasEngine {
                 return;
             }
 
+            // [pan controls] Space = hold-to-pan (Figma); M = toggle persistent pan mode
+            if (e.code === 'Space') {
+                if (!this.spaceHeld) {
+                    this.spaceHeld = true;
+                    this.canvas.style.cursor = 'grab';
+                }
+                e.preventDefault();
+                return;
+            }
+            if (e.key === 'm' || e.key === 'M') {
+                this.isSpacePanMode = !this.isSpacePanMode;
+                this.canvas.style.cursor = this.isSpacePanMode ? 'grab' : 'default';
+                e.preventDefault();
+                return;
+            }
+
             if (e.key === 'Delete' || e.key === 'Backspace') {
                 console.log(`[SYNAPSE-FRONT] Keydown detected: ${e.key}. Selected nodes: ${this.selectedNodes.size}`);
                 if (this.selectedEdge) {
@@ -2723,6 +2752,19 @@ class CanvasEngine {
                 this.render();
             }
         });
+
+        // [pan controls] release Space-hold pan
+        document.addEventListener('keyup', (e) => {
+            if (e.code === 'Space') {
+                this.spaceHeld = false;
+                if (!this.isSpacePanMode && !this.isPanning) {
+                    this.canvas.style.cursor = 'default';
+                }
+            }
+        });
+
+        // [pan controls] block middle-click browser autoscroll
+        this.canvas.addEventListener('auxclick', (e) => { if (e.button === 1) e.preventDefault(); });
 
         // 컨텍스트 메뉴 제어
         this.canvas.addEventListener('contextmenu', (e) => {

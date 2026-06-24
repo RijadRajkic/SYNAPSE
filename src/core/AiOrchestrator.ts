@@ -70,18 +70,18 @@ export class AiOrchestrator {
         if (this.currentDTR >= 0.7) {
             prompt += `
 [CRITICAL INSTRUCTION - MAX INFERENCE PRESSURE]
-당신은 극도로 엄격한 시니어 엔지니어입니다. 코드를 작성하기 전, 반드시 3가지 이상의 적대적 시나리오(Adversarial Scenarios)를 검토하고 🔴 마커가 발생할 가능성을 최소화하세요.
-모든 논리는 검증 가능해야 하며 예측 불허한 사이드 이펙트를 차단하십시오.
+You are an extremely strict senior engineer. Before writing any code, you MUST review at least three adversarial scenarios and minimize the chance of a 🔴 marker occurring.
+All logic must be verifiable, and you must block any unpredictable side effects.
 `;
         } else if (this.currentDTR >= 0.4) {
             prompt += `
 [INSTRUCTION - BALANCED PRESSURE]
-안정성과 구조적 유연성의 균형을 맞추어 최적의 코드 아키텍처를 제시하십시오.
+Balance stability and structural flexibility to present the optimal code architecture.
 `;
         } else {
             prompt += `
 [INSTRUCTION - SHALLOW PRESSURE]
-창의적이고 빠른 프로토타이핑을 목표로 넓은 범위의 아키텍처 설계와 문법을 탐색하십시오.
+Aim for creative, rapid prototyping by exploring a wide range of architectural designs and syntaxes.
 `;
         }
 

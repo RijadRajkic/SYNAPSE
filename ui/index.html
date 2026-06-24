@@ -483,7 +483,7 @@
             margin: 0 5px;
         }
 
-        /* REC 버튼 */
+        /* REC button */
         #btn-record {
             background: #3c3836;
             color: #a89984;
@@ -1194,7 +1194,7 @@ Please wait until harvesting completes.</p>
 
         <button class="btn" id="btn-fit" title="Fit All Nodes in View">📷 Fit View</button>
         <button class="btn" id="btn-reset" title="Reset Zoom/Offset">🔄 Reset View</button>
-        <button class="btn" id="btn-webgl" title="WebGL 3D GPU Acceleration (독립 버튼)">🚀 Accel: OFF</button>
+        <button class="btn" id="btn-webgl" title="WebGL 3D GPU Acceleration (standalone button)">🚀 Accel: OFF</button>
 
         <button class="btn" id="btn-group" title="Group Selected Nodes">Group</button>
         <button class="btn" id="btn-ungroup" title="Ungroup Selected Cluster">Ungroup</button>
@@ -1231,7 +1231,7 @@ Please wait until harvesting completes.</p>
         <div class="dropdown">
             <div class="menu-label">⚙️ System</div>
             <div class="dropdown-content">
-                <button class="btn" id="btn-reset-state" title="project_state.json을 빈 상태로 초기화" style="color: #d3869b;">🔄 Reset State</button>
+                <button class="btn" id="btn-reset-state" title="Reset project_state.json to an empty state" style="color: #d3869b;">🔄 Reset State</button>
                 <button class="btn" id="btn-animate" title="Toggle Edge Animations">🎬 Animation: On</button>
             </div>
         </div>
@@ -1250,9 +1250,9 @@ Please wait until harvesting completes.</p>
         <div class="dropdown">
             <div class="menu-label">🔌 SSH</div>
             <div class="dropdown-content">
-                <button class="btn" id="btn-ssh-start-server" title="서버 관리 패널을 열어 마스터 서버를 시작하거나 종료합니다.">서버 시작</button>
-                <button class="btn" id="btn-ssh-connect" title="원격 서버 관리 패널을 열어 다른 마스터 서버에 접속합니다.">서버 접속</button>
-                <button class="btn" id="btn-ssh-manage-accounts" title="계정 관리 패널을 열어 새로운 사용자를 생성하거나 관리합니다.">계정 관리</button>
+                <button class="btn" id="btn-ssh-start-server" title="Open the server management panel to start or stop the master server.">Start Server</button>
+                <button class="btn" id="btn-ssh-connect" title="Open the remote server panel to connect to another master server.">Connect to Server</button>
+                <button class="btn" id="btn-ssh-manage-accounts" title="Open the account management panel to create or manage users.">Manage Accounts</button>
             </div>
         </div>
 
@@ -1271,7 +1271,7 @@ Please wait until harvesting completes.</p>
         <div class="dropdown" style="display: none;">
             <div class="menu-label" id="btn-record-label">⏺ Context</div>
             <div class="dropdown-content">
-                <button class="btn" id="btn-record" title="Context 레코딩 토글 (CTRL+ALT+M)">REC Toggle</button>
+                <button class="btn" id="btn-record" title="Toggle context recording (CTRL+ALT+M)">REC Toggle</button>
             </div>
         </div>
     </div>
@@ -1315,7 +1315,7 @@ Please wait until harvesting completes.</p>
                 <!-- [v0.2.17] Node DTR slider: visible only when a single node is selected -->
                 <input id="dtr-slider" type="range" min="0" max="1" step="0.01" value="0.30"
                     style="width:100%; margin:6px 0 2px; display:none; accent-color:#f28b82;"
-                    title="이 노드의 사고 밀도를 조정합니다">
+                    title="Adjust the thought density of this node">
                 <div class="dtr-stats">
                     <div>
                         THINK@N
@@ -1338,7 +1338,7 @@ Please wait until harvesting completes.</p>
 
             <div id="loading">
                 <div class="spinner"></div>
-                <div>프로젝트 분석 중...</div>
+                <div>Analyzing project...</div>
             </div>
         </div>
 
@@ -1515,7 +1515,7 @@ Please wait until harvesting completes.</p>
                 status.textContent = 'Connected — ' + serverLabel;
             } else {
                 dot.className = 'dot disconnected';
-                status.textContent = '연결되지 않음';
+                status.textContent = 'Not connected';
             }
         };
 
@@ -1528,7 +1528,7 @@ Please wait until harvesting completes.</p>
                 if (state.port && window.connPort) window.connPort.value = state.port;
                 if (state.savedUser && window.connUser) window.connUser.value = state.savedUser;
                 if (!state.userId || !state.username) return;
-                // 브라우저 모드에서만 서버 health 확인 후 "Connected" 표시
+                // Only in browser mode: check server health, then show "Connected"
                 if (typeof window.vscode !== 'undefined') return;
                 const host = state.host || 'localhost';
                 const port = state.port || '3000';
@@ -1685,7 +1685,7 @@ Please wait until harvesting completes.</p>
             console.log('[SYNAPSE] btn-webgl listener registered successfully');
         }
 
-        // 안전 등록: readyState 체크하고 실행
+        // Safe registration: check readyState before running
         if (document.readyState === 'loading') {
             document.addEventListener('DOMContentLoaded', registerWebglButton);
             console.log('[SYNAPSE] DOMContentLoaded listener registered');
@@ -1694,7 +1694,7 @@ Please wait until harvesting completes.</p>
             registerWebglButton();
         }
 
-        // 추가 안전장치: load 이벤트와 지연 실행
+        // Extra safeguard: load event with delayed execution
         window.addEventListener('load', registerWebglButton);
         setTimeout(registerWebglButton, 100);
         setTimeout(registerWebglButton, 500);
@@ -1740,10 +1740,10 @@ Please wait until harvesting completes.</p>
                 }
             });
 
-            // 끝. 추가 핸들러는 위 registerWebglButton에서만 사용합니다.
+            // Done. Additional handlers are used only in registerWebglButton above.
         });
 
-        // 전역 파일 미리보기 함수
+        // Global file preview function
         window.showFilePreview = async function (filePath, clientUsername) {
             console.log('[SYNAPSE] showFilePreview:', filePath, clientUsername);
             const sidePanel = document.getElementById('side-panel');
@@ -1771,7 +1771,7 @@ Please wait until harvesting completes.</p>
                     const text = await response.text();
                     fileContent.textContent = text;
                 } catch (error) {
-                    fileContent.textContent = `Error: ${error.message}\n\n브라우저 환경에서는 파일이 ../src/ 폴더에 존재해야 합니다.`;
+                    fileContent.textContent = `Error: ${error.message}\n\nIn the browser environment, the file must exist in the ../src/ folder.`;
                 }
             }
         };
@@ -1809,22 +1809,22 @@ Please wait until harvesting completes.</p>
                 const dot = document.getElementById('srv-dot');
                 const text = document.getElementById('srv-status-text');
                 const portEl = document.getElementById('srv-port');
-                if (dot && text) { dot.className = 'dot connected'; text.textContent = '실행 중'; }
+                if (dot && text) { dot.className = 'dot connected'; text.textContent = 'Running'; }
                 if (portEl && message.port) { portEl.value = String(message.port); }
             }
             if (message.command === 'serverStopped') {
                 const dot = document.getElementById('srv-dot');
                 const text = document.getElementById('srv-status-text');
                 const err = document.getElementById('srv-error');
-                if (dot && text) { dot.className = 'dot disconnected'; text.textContent = '중지됨'; }
+                if (dot && text) { dot.className = 'dot disconnected'; text.textContent = 'Stopped'; }
                 if (err) { err.classList.remove('visible'); }
             }
             if (message.command === 'serverError') {
                 const err = document.getElementById('srv-error');
-                if (err) { err.textContent = message.error || '서버 시작 실패'; err.classList.add('visible'); }
+                if (err) { err.textContent = message.error || 'Failed to start server'; err.classList.add('visible'); }
                 const dot = document.getElementById('srv-dot');
                 const text = document.getElementById('srv-status-text');
-                if (dot && text) { dot.className = 'dot disconnected'; text.textContent = '오류'; }
+                if (dot && text) { dot.className = 'dot disconnected'; text.textContent = 'Error'; }
             }
             if (message.command === 'loginResult') {
                 const cDot = document.querySelector('#conn-status .dot');
@@ -1840,9 +1840,9 @@ Please wait until harvesting completes.</p>
                     window.updateConnStatus({ host: loginHost, port: loginPort, ...message.user, serverName: message.server?.serverName });
                     if (cPanel) cPanel.classList.remove('visible');
                 } else {
-                    if (cErr) { cErr.textContent = message.error || '로그인 실패'; cErr.classList.add('visible'); }
+                    if (cErr) { cErr.textContent = message.error || 'Login failed'; cErr.classList.add('visible'); }
                     if (cDot) cDot.className = 'dot disconnected';
-                    if (cText) cText.textContent = '연결되지 않음';
+                    if (cText) cText.textContent = 'Not connected';
                 }
             }
             if (message.command === 'serverInfoResult') {
@@ -1851,7 +1851,7 @@ Please wait until harvesting completes.</p>
                 if (message.success && message.data) {
                     displayServerInfoResult(message.data);
                 } else {
-                    resultEl.textContent = '⚠️ ' + (message.error || '서버에 연결할 수 없습니다');
+                    resultEl.textContent = '⚠️ ' + (message.error || 'Cannot connect to server');
                     resultEl.style.display = 'block';
                     resultEl.style.color = '#fb4934';
                 }
@@ -1883,9 +1883,9 @@ Please wait until harvesting completes.</p>
             }
         }
 
-        // 초기화 및 이벤트 바인딩
+        // Initialization and event binding
         document.addEventListener('DOMContentLoaded', () => {
-            // 패널 닫기 버튼
+            // Close panel button
             document.getElementById('side-panel-close')?.addEventListener('click', () => {
                 document.getElementById('side-panel')?.classList.remove('visible');
             });
@@ -1894,7 +1894,7 @@ Please wait until harvesting completes.</p>
                 document.getElementById('history-panel')?.classList.remove('visible');
             });
 
-            // 히스토리 버튼
+            // History button
             document.getElementById('btn-history').addEventListener('click', () => {
                 const panel = document.getElementById('history-panel');
                 panel.classList.toggle('visible');
@@ -1906,7 +1906,7 @@ Please wait until harvesting completes.</p>
             });
 
 
-            // 배경 클릭 시 컨텍스트 메뉴 닫기
+            // Close context menu on background click
 
             // Draggable Panel Helper
             // Draggable Panel Helper [v0.3.1_zz_Fixed]
@@ -1984,7 +1984,7 @@ Please wait until harvesting completes.</p>
                 }, { passive: true });
             });
 
-            // 애니메이션 토글 버튼 (Phase 3)
+            // Animation toggle button (Phase 3)
             document.getElementById('btn-animate')?.addEventListener('click', (e) => {
                 if (window.engine) {
                     const isNowAnimating = window.engine.toggleAnimation();
@@ -1993,14 +1993,14 @@ Please wait until harvesting completes.</p>
                 }
             });
 
-            // 스냅샷 버튼
+            // Snapshot button
             document.getElementById('btn-snapshot')?.addEventListener('click', () => {
                 if (window.engine) {
                     window.engine.takeSnapshot('Manual Snapshot');
                 }
             });
 
-            // 룰 확인 버튼
+            // View rules button
             document.getElementById('btn-rules')?.addEventListener('click', () => {
                 if (typeof window.vscode !== 'undefined') {
                     vscode.postMessage({ command: 'openRules' });
@@ -2009,43 +2009,43 @@ Please wait until harvesting completes.</p>
                 }
             });
 
-            // REC 버튼: CTRL+ALT+M 토글과 연동
+            // REC button: linked to the CTRL+ALT+M toggle
             document.getElementById('btn-record')?.addEventListener('click', () => {
                 if (typeof window.vscode !== 'undefined') {
                     vscode.postMessage({ command: 'triggerLogPrompt' });
                 }
             });
 
-            // 프롬프트 저장 버튼
+            // Save prompt button
             document.getElementById('btn-save-prompt')?.addEventListener('click', () => {
                 if (window.engine) {
                     window.engine.requestLogPrompt();
                 }
             });
 
-            // 기준선 제거 버튼
+            // Remove baseline button
             document.getElementById('btn-clear-baseline')?.addEventListener('click', () => {
                 if (typeof window.vscode !== 'undefined') {
                     vscode.postMessage({ command: 'clearBaseline' });
                 }
             });
 
-            // 배경 클릭 시 컨텍스트 메뉴 닫기
+            // Close context menu on background click
             document.addEventListener('click', () => {
                 document.getElementById('context-menu').style.display = 'none';
             });
 
-            // 브라우저 모드 체크 — 브라우저 접속 차단
+            // Browser mode check — block browser access
             if (typeof window.vscode === 'undefined') {
                 const indicator = document.getElementById('status-indicator');
                 indicator.textContent = 'BROWSER MODE';
                 indicator.classList.add('browser-mode');
-                // 브라우저 모드에서는 연결 패널 비활성화
+                // Disable the connection panel in browser mode
                 const connPanelEl = document.getElementById('connection-panel');
                 if (connPanelEl) {
-                    connPanelEl.innerHTML = '<div style="padding:20px;text-align:center;color:#fb4934;">VSCode WebView에서만 접속 가능합니다.</div>';
+                    connPanelEl.innerHTML = '<div style="padding:20px;text-align:center;color:#fb4934;">Only accessible from the VSCode WebView.</div>';
                 }
-                // SSH 메뉴 버튼 비활성화
+                // Disable the SSH menu button
                 document.querySelectorAll('#btn-ssh-connect, #btn-ssh-start-server, #btn-ssh-manage-accounts').forEach(btn => {
                     btn.disabled = true;
                     btn.style.opacity = '0.3';
@@ -2072,18 +2072,18 @@ Please wait until harvesting completes.</p>
             window.connStatus = document.getElementById('conn-status-text');
             window.connDot = document.querySelector('#conn-status .dot');
 
-            // SSH 메뉴 "서버 접속" → 패널 토글
+            // SSH menu "Connect to Server" → toggle panel
             document.getElementById('btn-ssh-connect')?.addEventListener('click', (e) => {
                 e.stopPropagation();
                 window.connPanel.classList.toggle('visible');
             });
 
-            // 패널 닫기
+            // Close panel
             document.getElementById('connection-panel-close')?.addEventListener('click', () => {
                 window.connPanel.classList.remove('visible');
             });
 
-            // 접속 버튼
+            // Connect button
             document.getElementById('btn-conn-connect')?.addEventListener('click', async () => {
                 window.connError.classList.remove('visible');
                 window.connError.textContent = '';
@@ -2094,19 +2094,19 @@ Please wait until harvesting completes.</p>
                 const password = window.connPass.value;
 
                 if (!host || !port || !username || !password) {
-                    window.connError.textContent = '모든 필드를 입력해주세요.';
+                    window.connError.textContent = 'Please fill in all fields.';
                     window.connError.classList.add('visible');
                     return;
                 }
 
                 window.connDot.className = 'dot connecting';
-                window.connStatus.textContent = '접속 중...';
+                window.connStatus.textContent = 'Connecting...';
 
                 if (typeof window.vscode !== 'undefined') {
-                    // VSCode WebView: extension host가 HTTP 요청 프록시
+                    // VSCode WebView: the extension host proxies the HTTP request
                     vscode.postMessage({ command: 'login', host, port, username, password });
                 } else {
-                    // Browser: 직접 fetch
+                    // Browser: direct fetch
                     try {
                         const url = 'http://' + host + ':' + port + '/api/auth/login';
                         const body = { username, password };
@@ -2128,21 +2128,21 @@ Please wait until harvesting completes.</p>
                             loadConnectedClients();
                             window.connPanel.classList.remove('visible');
                         } else {
-                            window.connError.textContent = data.error || '로그인 실패';
+                            window.connError.textContent = data.error || 'Login failed';
                             window.connError.classList.add('visible');
                             window.connDot.className = 'dot disconnected';
-                            window.connStatus.textContent = '연결되지 않음';
+                            window.connStatus.textContent = 'Not connected';
                         }
                     } catch (err) {
-                        window.connError.textContent = '서버에 연결할 수 없습니다: ' + err.message;
+                        window.connError.textContent = 'Cannot connect to server: ' + err.message;
                         window.connError.classList.add('visible');
                         window.connDot.className = 'dot disconnected';
-                        window.connStatus.textContent = '연결되지 않음';
+                        window.connStatus.textContent = 'Not connected';
                     }
                 }
             });
 
-            // 서버 정보 버튼
+            // Server info button
             function displayServerInfoResult(data) {
                 const resultEl = document.getElementById('conn-server-info-result');
                 if (!resultEl) return;
@@ -2151,7 +2151,7 @@ Please wait until harvesting completes.</p>
                     resultEl.style.display = 'block';
                     resultEl.style.color = 'var(--fg-main)';
                 } else {
-                    resultEl.textContent = '⚠️ 서버 응답 오류';
+                    resultEl.textContent = '⚠️ Server response error';
                     resultEl.style.display = 'block';
                     resultEl.style.color = '#fb4934';
                 }
@@ -2161,7 +2161,7 @@ Please wait until harvesting completes.</p>
                 const port = window.connPort?.value?.trim() || '3000';
                 const resultEl = document.getElementById('conn-server-info-result');
                 if (!resultEl) return;
-                resultEl.textContent = '확인 중...';
+                resultEl.textContent = 'Checking...';
                 resultEl.style.display = 'block';
                 resultEl.style.color = 'var(--fg-dim)';
                 if (typeof window.vscode !== 'undefined') {
@@ -2172,14 +2172,14 @@ Please wait until harvesting completes.</p>
                         .then(r => r.json())
                         .then(data => displayServerInfoResult(data))
                         .catch(() => {
-                            resultEl.textContent = '⚠️ 서버에 연결할 수 없습니다';
+                            resultEl.textContent = '⚠️ Cannot connect to server';
                             resultEl.style.display = 'block';
                             resultEl.style.color = '#fb4934';
                         });
                 }
             });
 
-            // 초기화 버튼
+            // Reset button
             document.getElementById('btn-conn-reset')?.addEventListener('click', () => {
                 window.connUser.value = '';
                 window.connPass.value = '';
@@ -2194,10 +2194,10 @@ Please wait until harvesting completes.</p>
                 document.getElementById('conn-server-info-result').style.display = 'none';
             });
 
-            // Host 필드는 사용자가 직접 입력 (VSCode WebView hostname은 내부 식별자라 무의미)
-            document.getElementById('srv-host').textContent = window.connHost.value || '입력 필요';
+            // The Host field is entered manually by the user (the VSCode WebView hostname is an internal identifier and meaningless)
+            document.getElementById('srv-host').textContent = window.connHost.value || 'Input required';
 
-            // 저장된 연결 복원
+            // Restore saved connection
             window.loadConnState();
 
             // connection panel draggable
@@ -2218,18 +2218,18 @@ Please wait until harvesting completes.</p>
 
             const isWebView = typeof window.vscode !== 'undefined';
 
-            // SSH "서버 시작" → 패널 토글
+            // SSH "Start Server" → toggle panel
             document.getElementById('btn-ssh-start-server')?.addEventListener('click', (e) => {
                 e.stopPropagation();
                 srvPanel.classList.toggle('visible');
             });
 
-            // 패널 닫기
+            // Close panel
             document.getElementById('server-panel-close')?.addEventListener('click', () => {
                 srvPanel.classList.remove('visible');
             });
 
-            // Browser mode: 버튼 비활성화 + /health polling
+            // Browser mode: disable button + /health polling
             if (!isWebView) {
                 btnSrvStart.disabled = true;
                 btnSrvStart.style.opacity = '0.5';
@@ -2238,7 +2238,7 @@ Please wait until harvesting completes.</p>
                 btnSrvStop.style.opacity = '0.5';
                 btnSrvStop.style.cursor = 'not-allowed';
 
-                setSrvStatus('connecting', '확인 중...');
+                setSrvStatus('connecting', 'Checking...');
 
                 function pollHealth() {
                     const host = window.connHost.value || 'localhost';
@@ -2247,24 +2247,24 @@ Please wait until harvesting completes.</p>
                         .then(r => r.json())
                         .then(data => {
                             if (data.status === 'ok') {
-                                setSrvStatus('connected', '실행 중');
+                                setSrvStatus('connected', 'Running');
                             } else {
-                                setSrvStatus('disconnected', '중지됨');
+                                setSrvStatus('disconnected', 'Stopped');
                             }
                         })
                         .catch(() => {
-                            setSrvStatus('disconnected', '중지됨');
+                            setSrvStatus('disconnected', 'Stopped');
                         });
                 }
 
                 pollHealth();
                 setInterval(pollHealth, 5000);
             } else {
-                // VSCode WebView: 버튼 활성화
+                // VSCode WebView: enable button
                 btnSrvStart.addEventListener('click', () => {
                     srvError.classList.remove('visible');
-                    setSrvStatus('connecting', '시작 중...');
-                    // 저장된 credentials가 있으면 함께 전송 (auto-login)
+                    setSrvStatus('connecting', 'Starting...');
+                    // If saved credentials exist, send them too (auto-login)
                     const user = window.connUser?.value?.trim();
                     const pass = window.connPass?.value?.trim();
                     const port = parseInt(document.getElementById('srv-port').value, 10) || 3000;
@@ -2310,7 +2310,7 @@ Please wait until harvesting completes.</p>
             const accountMsg = document.getElementById('srv-account-msg');
             const accountList = document.getElementById('srv-account-list');
 
-            // 열기
+            // Open
             document.getElementById('btn-ssh-manage-accounts')?.addEventListener('click', (e) => {
                 e.stopPropagation();
                 accountPanel.classList.toggle('visible');
@@ -2319,12 +2319,12 @@ Please wait until harvesting completes.</p>
                 }
             });
 
-            // 닫기
+            // Close
             document.getElementById('account-panel-close')?.addEventListener('click', () => {
                 accountPanel.classList.remove('visible');
             });
 
-            // 연결 끊기
+            // Disconnect
             document.getElementById('btn-logout')?.addEventListener('click', () => {
                 if (typeof window.vscode !== 'undefined') {
                     vscode.postMessage({ command: 'logout' });
@@ -2338,17 +2338,17 @@ Please wait until harvesting completes.</p>
                 }
             });
 
-            // 계정 새로고침
+            // Refresh accounts
             document.getElementById('btn-refresh-accounts')?.addEventListener('click', () => {
                 loadAccountsUI();
             });
 
-            // 계정 생성
+            // Create account
             document.getElementById('btn-srv-create-account')?.addEventListener('click', () => {
                 const user = document.getElementById('srv-new-user').value.trim();
                 const pass = document.getElementById('srv-new-pass').value;
                 if (!user || !pass) {
-                    accountMsg.textContent = '사용자명과 비밀번호를 입력하세요.';
+                    accountMsg.textContent = 'Please enter a username and password.';
                     accountMsg.className = 'error';
                     return;
                 }
@@ -2366,7 +2366,7 @@ Please wait until harvesting completes.</p>
                         .then(r => r.json())
                         .then(data => {
                             if (data.success) {
-                                accountMsg.textContent = '계정 생성 성공!';
+                                accountMsg.textContent = 'Account created successfully!';
                                 accountMsg.className = 'success';
                                 document.getElementById('srv-new-user').value = '';
                                 document.getElementById('srv-new-pass').value = '';
@@ -2376,18 +2376,18 @@ Please wait until harvesting completes.</p>
                                 loadAccountsUI();
                                 if (window.engine) window.engine.refreshClientLayersFromAccounts();
                             } else {
-                                accountMsg.textContent = data.error || '생성 실패';
+                                accountMsg.textContent = data.error || 'Creation failed';
                                 accountMsg.className = 'error';
                             }
                         })
                         .catch(err => {
-                            accountMsg.textContent = '오류: ' + err.message;
+                            accountMsg.textContent = 'Error: ' + err.message;
                             accountMsg.className = 'error';
                         });
                 }
             });
 
-            // Enter 키로 생성
+            // Create with the Enter key
             document.getElementById('srv-new-pass')?.addEventListener('keydown', (e) => {
                 if (e.key === 'Enter') {
                     document.getElementById('btn-srv-create-account').click();
@@ -2458,10 +2458,10 @@ Please wait until harvesting completes.</p>
                                 }
                             }
                         } else {
-                            accountList.innerHTML = '<div class="account-row">계정이 없습니다</div>';
+                            accountList.innerHTML = '<div class="account-row">No accounts</div>';
                         }
                     }).catch(err => {
-                        accountList.innerHTML = '<div class="account-row">오류: ' + err.message + '</div>';
+                        accountList.innerHTML = '<div class="account-row">Error: ' + err.message + '</div>';
                     });
                 }
             }
@@ -2469,7 +2469,7 @@ Please wait until harvesting completes.</p>
             function renderAccountList(accounts) {
                 accountList.innerHTML = '';
                 if (!accounts || accounts.length === 0) {
-                    accountList.innerHTML = '<div class="account-row" style="color:var(--fg-dim);">계정 없음</div>';
+                    accountList.innerHTML = '<div class="account-row" style="color:var(--fg-dim);">No accounts</div>';
                     return;
                 }
                 const connected = window._connectedUserIds || new Set();
@@ -2480,11 +2480,11 @@ Please wait until harvesting completes.</p>
                     const isConnected = connected.has(acc.userId);
                     const created = acc.createdAt ? new Date(acc.createdAt).toLocaleDateString() : '';
                     const dotColor = isConnected ? '#8ec07c' : '#504945';
-                    const dotTitle = isConnected ? '접속 중' : '미접속';
+                    const dotTitle = isConnected ? 'Connected' : 'Not connected';
                     let html = '<span><span class="conn-dot" style="display:inline-block;width:8px;height:8px;border-radius:50%;background:' + dotColor + ';margin-right:6px;" title="' + dotTitle + '"></span><b>' + escapeHtml(acc.username) + '</b>';
                     if (created) html += ' <span style="color:var(--fg-dim);font-size:10px;">' + created + '</span>';
                     html += '</span>';
-                    html += '<button class="btn-del" data-user="' + escapeHtml(acc.username) + '">삭제</button>';
+                    html += '<button class="btn-del" data-user="' + escapeHtml(acc.username) + '">Delete</button>';
                     row.innerHTML = html;
                     row.querySelector('.btn-del').addEventListener('click', () => {
                         deleteAccountUI(acc.username);
@@ -2494,7 +2494,7 @@ Please wait until harvesting completes.</p>
             }
 
             function deleteAccountUI(username) {
-                if (!confirm('"' + username + '" 계정을 삭제하시겠습니까?')) return;
+                if (!confirm('Delete the "' + username + '" account?')) return;
                 if (typeof window.vscode !== 'undefined') {
                     vscode.postMessage({ command: 'deleteAccount', username: username });
                 } else {
@@ -2508,17 +2508,17 @@ Please wait until harvesting completes.</p>
                         .then(r => r.json())
                         .then(data => {
                             if (data.success) {
-                                accountMsg.textContent = '삭제 성공';
+                                accountMsg.textContent = 'Deleted successfully';
                                 accountMsg.className = 'success';
                                 loadAccountsUI();
                                 if (window.engine) window.engine.refreshClientLayersFromAccounts();
                             } else {
-                                accountMsg.textContent = data.error || '삭제 실패';
+                                accountMsg.textContent = data.error || 'Delete failed';
                                 accountMsg.className = 'error';
                             }
                         })
                         .catch(err => {
-                            accountMsg.textContent = '오류: ' + err.message;
+                            accountMsg.textContent = 'Error: ' + err.message;
                             accountMsg.className = 'error';
                         });
                 }
@@ -2532,7 +2532,7 @@ Please wait until harvesting completes.</p>
                     const userId = row.dataset.userId;
                     const isConnected = connected.has(userId);
                     dot.style.background = isConnected ? '#8ec07c' : '#504945';
-                    dot.title = isConnected ? '접속 중' : '미접속';
+                    dot.title = isConnected ? 'Connected' : 'Not connected';
                 });
             }
 
@@ -2542,17 +2542,17 @@ Please wait until harvesting completes.</p>
                 return div.innerHTML || str;
             }
 
-            // vscode 메시지 핸들러 (existing)
+            // vscode message handler (existing)
             window.addEventListener('message', event => {
                 const msg = event.data;
                 switch (msg.command) {
                     case 'harvestStartResult':
                         if (msg.success) {
-                            document.getElementById('srv-harvest-result').textContent = '수확 세션이 시작되었습니다. (Lock됨)';
+                            document.getElementById('srv-harvest-result').textContent = 'Harvest session started. (Locked)';
                             document.getElementById('srv-harvest-result').style.display = 'block';
                             document.getElementById('srv-harvest-result').style.color = '#b8bb26';
                         } else {
-                            document.getElementById('srv-harvest-result').textContent = '세션 시작 실패: ' + msg.error;
+                            document.getElementById('srv-harvest-result').textContent = 'Failed to start session: ' + msg.error;
                             document.getElementById('srv-harvest-result').style.display = 'block';
                             document.getElementById('srv-harvest-result').style.color = '#fb4934';
                         }
@@ -2567,10 +2567,10 @@ Please wait until harvesting completes.</p>
                                 resultDiv.style.color = '#fabd2f';
                                 
                                 if (msg.results.length === 0) {
-                                    resultDiv.innerHTML = `<div>변경점이 없습니다.</div>`;
+                                    resultDiv.innerHTML = `<div>No changes.</div>`;
                                 } else {
                                     resultDiv.innerHTML = `
-                                        <div>변경점 ${msg.results.length}개 발견. 승인할 파일을 선택하세요:</div>
+                                        <div>Found ${msg.results.length} change(s). Select the files to approve:</div>
                                         <div style="margin-top: 10px; max-height: 200px; overflow-y: auto; background: rgba(0,0,0,0.2); padding: 10px; border-radius: 4px;" id="harvest-candidate-list"></div>
                                     `;
                                     
@@ -2605,7 +2605,7 @@ Please wait until harvesting completes.</p>
                                 }
                             }
                         } else {
-                            document.getElementById('srv-harvest-result').textContent = '비교 실패: ' + msg.error;
+                            document.getElementById('srv-harvest-result').textContent = 'Comparison failed: ' + msg.error;
                             document.getElementById('srv-harvest-result').style.display = 'block';
                             document.getElementById('srv-harvest-result').style.color = '#fb4934';
                         }
@@ -2614,7 +2614,7 @@ Please wait until harvesting completes.</p>
                         if (msg.success) {
                             const copiedCount = msg.result?.filesHarvested ?? 0;
                             const clientsPath = msg.result?.clientsPath;
-                            document.getElementById('srv-harvest-result').textContent = '수확 완료! (' + copiedCount + '개 복사됨)';
+                            document.getElementById('srv-harvest-result').textContent = 'Harvest complete! (' + copiedCount + ' copied)';
                             document.getElementById('srv-harvest-result').style.display = 'block';
                             document.getElementById('srv-harvest-result').style.color = '#8ec07c';
                             window._harvestCandidates = []; // reset
@@ -2623,32 +2623,32 @@ Please wait until harvesting completes.</p>
                                 vscode.postMessage({ command: 'openHarvestFolder', path: clientsPath });
                             }
                         } else {
-                            document.getElementById('srv-harvest-result').textContent = '수확 실패: ' + msg.error;
+                            document.getElementById('srv-harvest-result').textContent = 'Harvest failed: ' + msg.error;
                             document.getElementById('srv-harvest-result').style.display = 'block';
                             document.getElementById('srv-harvest-result').style.color = '#fb4934';
                         }
                         break;
                     case 'createAccountResult':
                         if (msg.success) {
-                            accountMsg.textContent = '계정 생성 성공!';
+                            accountMsg.textContent = 'Account created successfully!';
                             accountMsg.className = 'success';
                             document.getElementById('srv-new-user').value = '';
                             document.getElementById('srv-new-pass').value = '';
                             loadAccountsUI();
                             if (window.engine) window.engine.refreshClientLayersFromAccounts();
                         } else {
-                            accountMsg.textContent = msg.error || '생성 실패';
+                            accountMsg.textContent = msg.error || 'Creation failed';
                             accountMsg.className = 'error';
                         }
                         break;
                     case 'deleteAccountResult':
                         if (msg.success) {
-                            accountMsg.textContent = '삭제 성공';
+                            accountMsg.textContent = 'Deleted successfully';
                             accountMsg.className = 'success';
                             loadAccountsUI();
                             if (window.engine) window.engine.refreshClientLayersFromAccounts();
                         } else {
-                            accountMsg.textContent = msg.error || '삭제 실패';
+                            accountMsg.textContent = msg.error || 'Delete failed';
                             accountMsg.className = 'error';
                         }
                         break;
@@ -2665,15 +2665,15 @@ Please wait until harvesting completes.</p>
                                 }
                             }
                         } else {
-                            accountList.innerHTML = '<div class="account-row">계정이 없습니다</div>';
+                            accountList.innerHTML = '<div class="account-row">No accounts</div>';
                         }
                         break;
                     case 'changePasswordResult':
                         if (msg.success) {
-                            accountMsg.textContent = '비밀번호 변경 성공';
+                            accountMsg.textContent = 'Password changed successfully';
                             accountMsg.className = 'success';
                         } else {
-                            accountMsg.textContent = msg.error || '변경 실패';
+                            accountMsg.textContent = msg.error || 'Change failed';
                             accountMsg.className = 'error';
                         }
                         break;
@@ -2712,19 +2712,19 @@ Please wait until harvesting completes.</p>
     <!-- Layer Controller -->
     <div id="layer-controller" class="draggable-panel">
         <div id="layer-controller-header" class="panel-header">
-            <span class="panel-title">레이어 가시성</span>
+            <span class="panel-title">Layer Visibility</span>
         </div>
         <div class="panel-content" style="padding: 12px;">
             <div class="layer-toggle-row" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
-                <span class="layer-label" style="font-size: 13px; color: var(--fg-main);">기본 로직 (AI) - <b id="layer-count-base" style="color: var(--accent);">0</b></span>
+                <span class="layer-label" style="font-size: 13px; color: var(--fg-main);">Base Logic (AI) - <b id="layer-count-base" style="color: var(--accent);">0</b></span>
                 <button id="btn-layer-base" class="layer-btn active" style="min-width: 50px;">ON</button>
             </div>
             <div class="layer-toggle-row" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
-                <span class="layer-label" style="font-size: 13px; color: var(--fg-main);">사용자 커스텀 (User) - <b id="layer-count-user" style="color: #bc7ad9;">0</b></span>
+                <span class="layer-label" style="font-size: 13px; color: var(--fg-main);">User Custom (User) - <b id="layer-count-user" style="color: #bc7ad9;">0</b></span>
                 <button id="btn-layer-user" class="layer-btn active" style="min-width: 50px;">ON</button>
             </div>
             <div class="layer-toggle-row" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
-                <span class="layer-label" style="font-size: 13px; color: var(--fg-main);">외부 참조 (External) - <b id="layer-count-external" style="color: #a89984;">0</b></span>
+                <span class="layer-label" style="font-size: 13px; color: var(--fg-main);">External Reference (External) - <b id="layer-count-external" style="color: #a89984;">0</b></span>
                 <button id="btn-layer-external" class="layer-btn active" style="min-width: 50px;">ON</button>
             </div>
             <div id="client-layer-rows"></div>
@@ -2749,18 +2749,18 @@ Please wait until harvesting completes.</p>
     <!-- Connection Panel -->
     <div id="connection-panel" class="draggable-panel">
         <div id="connection-panel-header" class="panel-header">
-            <span class="panel-title">서버 접속</span>
+            <span class="panel-title">Connect to Server</span>
             <button id="connection-panel-close" style="background:none; border:none; color:var(--fg-dim); cursor:pointer; font-size:18px;">&times;</button>
         </div>
         <div class="panel-content" style="padding: 12px;">
             <div class="conn-row">
                 <label>Host</label>
-                <input type="text" id="conn-host" placeholder="192.168.0.240 또는 localhost" value="192.168.0.240">
+                <input type="text" id="conn-host" placeholder="192.168.0.240 or localhost" value="192.168.0.240">
             </div>
             <div class="conn-row" style="display:flex; align-items:center; gap:6px;">
                 <label>Port</label>
                 <input type="text" id="conn-port" placeholder="3000" value="3000" style="flex:1;">
-                <button id="btn-conn-server-info" style="font-size:11px; padding:3px 8px; white-space:nowrap;">정보보기</button>
+                <button id="btn-conn-server-info" style="font-size:11px; padding:3px 8px; white-space:nowrap;">View Info</button>
             </div>
             <div id="conn-server-info-result" style="font-size:12px; color:var(--fg-dim); margin:4px 0 8px 12px; display:none;">
             </div>
@@ -2774,12 +2774,12 @@ Please wait until harvesting completes.</p>
             </div>
             <div id="conn-error" class="conn-error"></div>
             <div class="conn-actions">
-                <button id="btn-conn-reset">초기화</button>
-                <button id="btn-conn-connect" class="primary">접속</button>
+                <button id="btn-conn-reset">Reset</button>
+                <button id="btn-conn-connect" class="primary">Connect</button>
             </div>
             <div id="conn-status">
                 <span class="dot disconnected"></span>
-                <span id="conn-status-text">연결되지 않음</span>
+                <span id="conn-status-text">Not connected</span>
             </div>
         </div>
     </div>
@@ -2787,13 +2787,13 @@ Please wait until harvesting completes.</p>
     <!-- Server Panel -->
     <div id="server-panel" class="draggable-panel">
         <div id="server-panel-header" class="panel-header">
-            <span class="panel-title">서버 관리</span>
+            <span class="panel-title">Server Management</span>
             <button id="server-panel-close" style="background:none; border:none; color:var(--fg-dim); cursor:pointer; font-size:18px;">&times;</button>
         </div>
         <div class="panel-content" style="padding: 12px;">
             <div id="srv-status" style="display:flex; align-items:center; gap:6px; margin-bottom:12px;">
                 <span class="dot disconnected" id="srv-dot"></span>
-                <span id="srv-status-text" style="font-size:13px;">중지됨</span>
+                <span id="srv-status-text" style="font-size:13px;">Stopped</span>
             </div>
             <div class="conn-row">
                 <label>Host</label>
@@ -2805,13 +2805,13 @@ Please wait until harvesting completes.</p>
             </div>
             <div id="srv-error" class="conn-error"></div>
             <div class="conn-actions">
-                <button id="btn-srv-start" class="primary" title="로컬 머신에 시냅스 마스터 서버를 구동하여 다른 클라이언트들이 접속할 수 있도록 합니다.">서버 시작</button>
-                <button id="btn-srv-stop" style="background:#cc241d; color:#fff; border-color:#cc241d;" title="실행 중인 마스터 서버를 강제로 종료하고 모든 클라이언트의 연결을 끊습니다.">서버 중지</button>
+                <button id="btn-srv-start" class="primary" title="Run the Synapse master server on the local machine so other clients can connect.">Start Server</button>
+                <button id="btn-srv-stop" style="background:#cc241d; color:#fff; border-color:#cc241d;" title="Force-stop the running master server and disconnect all clients.">Stop Server</button>
             </div>
             <div class="conn-actions" style="margin-top:8px;">
-                <button id="btn-harvest-start" class="primary" style="background:#b8bb26;" title="[수확 1단계] 현재 접속 중인 모든 클라이언트의 에디터를 락(Lock) 걸어 수정을 차단하고 수확 세션을 시작합니다.">수확 시작 (Lock)</button>
-                <button id="btn-harvest-compare" style="background:#fabd2f; color:#282828;" title="[수확 2단계] 레이어가 켜져 있는(가시성 ON) 클라이언트들의 로컬 파일 상태를 분석하여 마스터(서버) 레이어와의 변경점을 비교합니다.">변경점 비교</button>
-                <button id="btn-harvest-execute" style="background:#8ec07c; color:#282828;" title="[수확 3단계] 비교를 통해 발견된 변경된 파일들을 실제 마스터(서버) 레이어로 복사(동기화)하고 락을 해제합니다.">수확 실행</button>
+                <button id="btn-harvest-start" class="primary" style="background:#b8bb26;" title="[Harvest Step 1] Lock the editors of all currently connected clients to block edits and start the harvest session.">Start Harvest (Lock)</button>
+                <button id="btn-harvest-compare" style="background:#fabd2f; color:#282828;" title="[Harvest Step 2] Analyze the local file state of clients whose layer is visible (visibility ON) and compare changes against the master (server) layer.">Compare Changes</button>
+                <button id="btn-harvest-execute" style="background:#8ec07c; color:#282828;" title="[Harvest Step 3] Copy (sync) the changed files found by the comparison into the actual master (server) layer and release the lock.">Run Harvest</button>
             </div>
             <div id="srv-harvest-result" style="font-size:11px; margin-top:6px; color:var(--fg-dim); display:none;"></div>
         </div>
@@ -2820,23 +2820,23 @@ Please wait until harvesting completes.</p>
     <!-- Account Panel -->
     <div id="account-panel" class="draggable-panel">
         <div id="account-panel-header" class="panel-header">
-            <span class="panel-title">👤 계정 관리</span>
+            <span class="panel-title">👤 Account Management</span>
             <button id="account-panel-close" style="background:none; border:none; color:var(--fg-dim); cursor:pointer; font-size:18px;">&times;</button>
         </div>
         <div class="panel-content" style="padding: 12px;">
-            <div class="account-section-title">계정 목록</div>
+            <div class="account-section-title">Account List</div>
             <div id="srv-account-list" class="account-list"></div>
             <div style="margin-top:8px; display:flex; gap:4px;">
-                <button id="btn-refresh-accounts" style="flex:1; padding:4px 8px; font-size:11px;">새로고침</button>
-                <button id="btn-logout" style="flex:1; padding:4px 8px; font-size:11px; color:#fb4934;">연결 끊기</button>
+                <button id="btn-refresh-accounts" style="flex:1; padding:4px 8px; font-size:11px;">Refresh</button>
+                <button id="btn-logout" style="flex:1; padding:4px 8px; font-size:11px; color:#fb4934;">Disconnect</button>
             </div>
-            <div class="account-section-title">새 계정 생성</div>
+            <div class="account-section-title">Create New Account</div>
             <div class="account-form-row">
                 <input type="text" id="srv-new-user" placeholder="username">
                 <input type="password" id="srv-new-pass" placeholder="password">
             </div>
             <div class="account-form-row">
-                <button id="btn-srv-create-account" style="width:100%; padding:6px 10px;">생성</button>
+                <button id="btn-srv-create-account" style="width:100%; padding:6px 10px;">Create</button>
             </div>
             <div id="srv-account-msg"></div>
         </div>
