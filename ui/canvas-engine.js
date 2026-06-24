@@ -1969,12 +1969,12 @@ class CanvasEngine {
 
         const content = document.createElement('div');
         const mainText = document.createElement('strong');
-        mainText.textContent = '설계 승격 완료: Base Logic 통합';
+        mainText.textContent = 'Design promotion complete: integrated into Base Logic';
         mainText.style.display = 'block';
         mainText.style.color = '#b8bb26';
 
         const subText = document.createElement('span');
-        subText.textContent = labels.length === 1 ? `[${labels[0]}] 노드가 실체화되었습니다.` : `[${labels[0]}] 외 ${labels.length - 1}개 노드가 실체화되었습니다.`;
+        subText.textContent = labels.length === 1 ? `[${labels[0]}] node has been materialized.` : `[${labels[0]}] and ${labels.length - 1} more nodes have been materialized.`;
         subText.style.fontSize = '12px';
         subText.style.opacity = '0.8';
 
@@ -2146,7 +2146,7 @@ class CanvasEngine {
             if (!isConnected) continue;
             const displayName = entry.username || (clientId.length > 20 ? clientId.slice(0, 17) + '...' : clientId);
             const dotColor = '#8ec07c';
-            const dotTitle = '접속 중';
+            const dotTitle = 'Connected';
             const row = document.createElement('div');
             row.className = 'layer-toggle-row';
             row.style.cssText = 'display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;';
@@ -2177,10 +2177,10 @@ class CanvasEngine {
 
     _formatTimeAgo(timestamp, now) {
         const diff = now - timestamp;
-        if (diff < 60000) return '방금';
-        if (diff < 3600000) return Math.floor(diff / 60000) + '분 전';
-        if (diff < 86400000) return Math.floor(diff / 3600000) + '시간 전';
-        return Math.floor(diff / 86400000) + '일 전';
+        if (diff < 60000) return 'just now';
+        if (diff < 3600000) return Math.floor(diff / 60000) + ' min ago';
+        if (diff < 86400000) return Math.floor(diff / 3600000) + ' hr ago';
+        return Math.floor(diff / 86400000) + ' days ago';
     }
 
     setupEventListeners() {
@@ -2307,7 +2307,7 @@ class CanvasEngine {
                     const dist = Math.sqrt((wx - hit.x) ** 2 + (wy - hit.y) ** 2);
                     if (dist <= hit.r * 2.5) {
                         if (!this.isEditMode) {
-                            if (typeof vscode !== 'undefined') vscode.postMessage({ command: 'showWarning', message: 'Edit Logic 모드가 꺼져 있습니다.' });
+                            if (typeof vscode !== 'undefined') vscode.postMessage({ command: 'showWarning', message: 'Edit Logic mode is off.' });
                             return;
                         }
                         if (hit.isPending && typeof vscode !== 'undefined') {
@@ -3700,9 +3700,9 @@ class CanvasEngine {
         if ((_fromNode && _fromNode.type === 'documentation') || (_toNode && _toNode.type === 'documentation')) {
             console.warn('[SYNAPSE] Documentation nodes cannot have logical edges.');
             if (typeof vscode !== 'undefined') {
-                vscode.postMessage({ command: 'showWarning', message: '문서 노드에는 엣지를 연결할 수 없습니다.' });
+                vscode.postMessage({ command: 'showWarning', message: 'Cannot connect edges to document nodes.' });
             } else {
-                alert('문서 노드에는 엣지를 연결할 수 없습니다.');
+                alert('Cannot connect edges to document nodes.');
             }
             this.edgeSource = null;
             this.edgeTarget = null;
@@ -4404,7 +4404,7 @@ class CanvasEngine {
 
             // Rule 1: Multi-Domain (진짜 분산된 경우만 제안)
             if (groups.length >= 3 && maxRatio < 0.6) {
-                hints.push(`!! 다중 도메인 분산 소통 (${groups.length}개 그룹). 책임 분리 검토 권장.`);
+                hints.push(`!! Dispersed communication across ${groups.length} domains. Consider separating responsibilities.`);
             }
 
             // Rule 2: Concentration (강도 세분화)
@@ -4412,33 +4412,33 @@ class CanvasEngine {
                 const ratioVal = getRatioText(maxVal);
                 const dominant = groups[values.indexOf(maxVal)];
                 if (maxRatio >= CONCENTRATION_STRONG) {
-                    hints.push(`!! ${dominant} 레이어 집중 결합 (${ratioVal}%). 강력한 종속성 형성.`);
+                    hints.push(`!! Strongly coupled with ${dominant} layer (${ratioVal}%). High dependency formed.`);
                 } else if (maxRatio >= CONCENTRATION_MODERATE) {
-                    hints.push(`! ${dominant} 레이어 중심 결합 (${ratioVal}%).`);
+                    hints.push(`! Centered coupling with ${dominant} layer (${ratioVal}%).`);
                 }
 
                 const otherCount = total - maxVal;
                 if (otherCount > 0 && maxRatio >= CONCENTRATION_MODERATE) {
                     const otherRatio = getRatioText(otherCount);
-                    hints.push(`- 일부 타 레이어 연결 존재 (${otherCount}/total, ${otherRatio}%).`);
+                    hints.push(`- Some cross-layer connections exist (${otherCount}/total, ${otherRatio}%).`);
                 }
             }
 
             // Rule 3: High Outbound
             if (total > 0 && outRatioVal >= FAN_RATIO) {
                 const ratio = getRatioText(out);
-                hints.push(`! 높은 출력 비율 (${ratio}%).`);
+                hints.push(`! High outbound ratio (${ratio}%).`);
             }
 
             // Rule 4: High Inbound
             if (total > 0 && inRatioVal >= FAN_RATIO) {
                 const ratio = getRatioText(inCount);
-                hints.push(`! 높은 입력 비율 (${ratio}%). 시스템 핫스팟 가능성.`);
+                hints.push(`! High inbound ratio (${ratio}%). Potential system hotspot.`);
             }
 
             // Rule 5: Super Node
             if (connectedNodes >= SUPER_NODE_LIMIT) {
-                hints.push(`!!! 슈퍼 노드 감지 (${connectedNodes}/30). 로직 분해 권장.`);
+                hints.push(`!!! Super node detected (${connectedNodes}/30). Decomposition recommended.`);
             }
         }
 
@@ -8981,7 +8981,7 @@ function initCanvas() {
             case 'analysisProgress': {
                 const loadingText = document.querySelector('#loading div:not(.spinner)');
                 if (loadingText) {
-                    loadingText.textContent = message.message || '프로젝트 분석 중...';
+                    loadingText.textContent = message.message || 'Analyzing project...';
                 }
                 break;
             }
@@ -9083,11 +9083,11 @@ function initCanvas() {
                     if (message.isRecording) {
                         recBtn.classList.add('recording');
                         recBtn.textContent = '⏹ STOP';
-                        recBtn.title = '레코딩 중... (클릭하여 저장)';
+                        recBtn.title = 'Recording... (click to save)';
                     } else {
                         recBtn.classList.remove('recording');
                         recBtn.textContent = '⏺ REC';
-                        recBtn.title = 'Context 레코딩 토글 (CTRL+ALT+M)';
+                        recBtn.title = 'Context recording toggle (CTRL+ALT+M)';
                     }
                 }
                 break;
@@ -9324,7 +9324,7 @@ function initCanvas() {
     document.getElementById('btn-rebootstrap')?.addEventListener('click', () => {
         if (typeof vscode !== 'undefined') {
             const confirmed = window.confirm(
-                'Deep Reset을 실행하시겠습니까?\n\n이 작업은 프로젝트를 전체 재스캔하며, 현재까지 편집한 노드 위치, 커스텀 연결, 클러스터링 등의 모든 캔버스 수정 사항이 초기화됩니다.\n계속하시겠습니까?'
+                'Run Deep Reset?\n\nThis rescans the entire project and resets all canvas modifications so far — node positions, custom connections, clustering, etc.\nContinue?'
             );
             if (confirmed) {
                 vscode.postMessage({ command: 'reBootstrap' });
@@ -9337,7 +9337,7 @@ function initCanvas() {
     document.getElementById('btn-reset-state')?.addEventListener('click', () => {
         if (typeof vscode !== 'undefined') {
             const confirmed = window.confirm(
-                '🔄 project_state.json을 빈 상태로 초기화하시겠습니까?\n\n노드, 엣지, 클러스터 등 저장된 모든 캔버스 상태가 삭제됩니다.\n(소스 코드는 변경되지 않습니다.)'
+                '🔄 Reset project_state.json to an empty state?\n\nAll saved canvas state — nodes, edges, clusters — will be deleted.\n(Source code is not changed.)'
             );
             if (confirmed) {
                 vscode.postMessage({ command: 'resetProjectState' });

@@ -126,7 +126,7 @@ export function detectRole(stats: NodeStats): string | null {
     return null;
 }
 
-export function generateHints(stats: NodeStats, lang: 'ko' | 'en' = 'ko'): NodeDiagnostics {
+export function generateHints(stats: NodeStats, lang: 'ko' | 'en' = 'en'): NodeDiagnostics {
     const hints: string[] = [];
     const role = detectRole(stats);
     const roles = role ? [role] : [];
