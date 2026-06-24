@@ -22,3 +22,6 @@ backup_md/
 prompts/
 .vscode/
 context/
+
+# stale local runtime secret artifact
+data/.server_info

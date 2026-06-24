@@ -89,7 +89,7 @@ export class CanvasPanel {
     private readonly _extensionUri: vscode.Uri;
     private readonly _context: vscode.ExtensionContext;
     private _workspaceFolder: vscode.WorkspaceFolder;
-    private _rollbackGuardUntil: number = 0; // [v0.3.11] 롤백 직후 getProjectState 차단 타임스탬프
+    private _rollbackGuardUntil: number = 0; // [v0.3.11] timestamp blocking getProjectState right after rollback
     private _disposables: vscode.Disposable[] = [];
     private proposedNodes: any[] = [];
     private proposedEdges: any[] = [];
@@ -115,7 +115,7 @@ export class CanvasPanel {
     private _pushInFlight: boolean = false;
     private _synapseIgnore: SynapseIgnore | null = null;
 
-    // 관리자 version polling (클라이언트 접속 감지용)
+    // admin version polling (to detect client connections)
     private _versionPollTimer: NodeJS.Timeout | null = null;
     private _lastStateVersion: number = 0;
 
@@ -210,7 +210,7 @@ export class CanvasPanel {
                     // [v0.3.09_fix] Allow interaction in RENDER (Phase 5) and DEBUG (Phase 6) as well.
                     const currentPhase = phaseManager.getCurrentPhase();
                     if (!controlSystem.verifyInteraction(message.command) && currentPhase < Phase.RENDER) {
-                        vscode.window.showErrorMessage(`[SYNAPSE] 명령 거부: Phase ${currentPhase} 상태에서는 '${message.command}'이(가) 금지됩니다.`);
+                        vscode.window.showErrorMessage(`[SYNAPSE] Command rejected: '${message.command}' is not allowed in Phase ${currentPhase}.`);
                         return;
                     }
 
@@ -224,7 +224,7 @@ export class CanvasPanel {
                             await this._handleMessage(message);
                         } catch (e: any) {
                             console.error('[SYNAPSE-DEBUG] Unhandled error in _handleMessage task:', e);
-                            vscode.window.showErrorMessage(`[SYNAPSE] 메시지 처리 중 치명적 에러: ${e.message}`);
+                            vscode.window.showErrorMessage(`[SYNAPSE] Fatal error while handling message: ${e.message}`);
                         }
                     });
                 } else {
@@ -232,7 +232,7 @@ export class CanvasPanel {
                         await this._handleMessage(message);
                     } catch (e: any) {
                         console.error('[SYNAPSE-DEBUG] Unhandled error in _handleMessage (direct):', e);
-                        vscode.window.showErrorMessage(`[SYNAPSE] 메시지 직접 처리 중 치명적 에러: ${e.message}`);
+                        vscode.window.showErrorMessage(`[SYNAPSE] Fatal error while directly handling message: ${e.message}`);
                     }
                 }
             },
@@ -257,7 +257,7 @@ export class CanvasPanel {
                 await this.openFile(message.filePath, message.createIfNotExists, message.clientUsername);
                 return;
             case 'getProjectState':
-                // [v0.3.11] 롤백 직후 2초간 재요청 차단 (롤백 데이터 덮어쓰기 방지)
+                // [v0.3.11] block re-requests for 2s right after rollback (prevents overwriting rollback data)
                 if (this._rollbackGuardUntil && Date.now() < this._rollbackGuardUntil) {
                     Logger.info('[CanvasPanel] getProjectState blocked by rollback guard.');
                     return;
@@ -528,8 +528,8 @@ export class CanvasPanel {
                 await this.handleHarvestExecute(message);
                 return;
             case 'openHarvestFolder':
-                vscode.window.showInformationMessage(`수확이 완료되었습니다. 클라이언트별 수확 폴더를 여시겠습니까?`, '폴더 열기').then(selection => {
-                    if (selection === '폴더 열기' && message.path) {
+                vscode.window.showInformationMessage(`Harvest complete. Would you like to open the per-client harvest folder?`, 'Open Folder').then(selection => {
+                    if (selection === 'Open Folder' && message.path) {
                         vscode.env.openExternal(vscode.Uri.file(message.path));
                     }
                 });
@@ -814,7 +814,7 @@ export class CanvasPanel {
                 return;
             }
 
-            // 🔥 [IMMEDIATE REACTION] 노드가 엔진에 추가되었으므로 즉시 화면 갱신
+            // 🔥 [IMMEDIATE REACTION] node was added to the engine, so refresh the view immediately
             // await this.sendProjectState(false, true); // [v0.3.30] Prevent UI overwrite that deletes client nodes
 
             // 3. Persistence & SSoT (v0.3.11: Atomic Save)
@@ -1002,7 +1002,7 @@ export class CanvasPanel {
 
             // Rule 2: Path Traversal Protection
             if (targetPath.includes('../') || targetPath.includes('..\\') || targetPath === '..') {
-                vscode.window.showErrorMessage(`[SYNAPSE] 보안 에러: 경로 이탈(Path Traversal) 공격 의심 (${targetPath})`);
+                vscode.window.showErrorMessage(`[SYNAPSE] Security error: suspected path traversal attack (${targetPath})`);
                 return null;
             }
 
@@ -1012,7 +1012,7 @@ export class CanvasPanel {
             const mountRoot = path.resolve(workspaceFolderUri.fsPath, '.synapse', 'mnt', clientUsername);
             const resolvedPath = path.resolve(fileUri.fsPath);
             if (resolvedPath !== mountRoot && !resolvedPath.startsWith(mountRoot + path.sep)) {
-                vscode.window.showErrorMessage(`[SYNAPSE] 보안 에러: 마운트 범위를 이탈했습니다 (${targetPath})`);
+                vscode.window.showErrorMessage(`[SYNAPSE] Security error: path escaped the mount scope (${targetPath})`);
                 return null;
             }
 
@@ -1040,7 +1040,7 @@ export class CanvasPanel {
         if (clientUsername && clientUsername !== this._connUsername && this._connHost) {
             try {
                 Logger.info(`[CanvasPanel] Requesting file '${filePath}' from client '${clientUsername}' via SSE...`);
-                vscode.window.showInformationMessage(`[SYNAPSE] 파일 전송을 요청 중입니다... (${clientUsername})`);
+                vscode.window.showInformationMessage(`[SYNAPSE] Requesting file transfer... (${clientUsername})`);
                 
                 const content = await this._requestFileViaSSE(clientUsername, filePath);
                 if (content !== null) {
@@ -1066,7 +1066,7 @@ export class CanvasPanel {
                 }
             } catch (e: any) {
                 Logger.error(`[CanvasPanel] SSE Fetch failed: ${e.message}`, e);
-                vscode.window.showErrorMessage(`[SYNAPSE] 타 클라이언트 파일 요청 실패: ${e.message}`);
+                vscode.window.showErrorMessage(`[SYNAPSE] Failed to request file from another client: ${e.message}`);
                 return; // Do not fallback to MountManager for cross-client files
             }
         }
@@ -1076,7 +1076,7 @@ export class CanvasPanel {
             fileUri = this._resolveFileUri(workspaceFolder.uri, filePath, clientUsername);
         } catch (resolveError: any) {
             console.error(`[SYNAPSE-DEBUG] _resolveFileUri threw an error:`, resolveError);
-            vscode.window.showErrorMessage(`[SYNAPSE] 경로 분석 중 치명적 에러: ${resolveError.message}`);
+            vscode.window.showErrorMessage(`[SYNAPSE] Fatal error while resolving path: ${resolveError.message}`);
             return;
         }
         if (!fileUri) return; // Security check failed
@@ -1107,7 +1107,7 @@ export class CanvasPanel {
             // [v0.2.36] Warn for extensionless files that may fail to open
             const ext = path.extname(filePath);
             if (!ext) {
-                vscode.window.showWarningMessage(`[SYNAPSE] '${path.basename(filePath)}' 파일은 확장자가 없습니다. 가상 노드이거나 열 수 없는 파일일 수 있습니다.`);
+                vscode.window.showWarningMessage(`[SYNAPSE] '${path.basename(filePath)}' has no file extension. It may be a virtual node or a file that cannot be opened.`);
             }
 
             Logger.info(`[CanvasPanel] Opening file: ${fileUri.fsPath}`);
@@ -1125,7 +1125,7 @@ export class CanvasPanel {
                  }
             }
             Logger.error(`Failed to open/create file: ${filePath}`, error);
-            vscode.window.showErrorMessage(`[SYNAPSE] 파일 열기 실패: ${filePath} (${error instanceof Error ? error.message : 'Unknown error'})`);
+            vscode.window.showErrorMessage(`[SYNAPSE] Failed to open file: ${filePath} (${error instanceof Error ? error.message : 'Unknown error'})`);
         }
     }
 
@@ -1169,19 +1169,19 @@ export class CanvasPanel {
                     try {
                         const parsed = JSON.parse(body);
                         if (parsed.success) {
-                            vscode.window.showInformationMessage(`[SYNAPSE] 원격 저장 성공: ${originalFilePath}`);
+                            vscode.window.showInformationMessage(`[SYNAPSE] Remote save succeeded: ${originalFilePath}`);
                         } else {
-                            vscode.window.showErrorMessage(`[SYNAPSE] 원격 저장 실패: ${parsed.error}`);
+                            vscode.window.showErrorMessage(`[SYNAPSE] Remote save failed: ${parsed.error}`);
                         }
                     } catch (e) {
-                        vscode.window.showErrorMessage(`[SYNAPSE] 원격 저장 응답 파싱 실패`);
+                        vscode.window.showErrorMessage(`[SYNAPSE] Failed to parse remote save response`);
                     }
                     resolve();
                 });
             });
 
             req.on('error', (err) => {
-                vscode.window.showErrorMessage(`[SYNAPSE] 원격 저장 요청 실패: ${err.message}`);
+                vscode.window.showErrorMessage(`[SYNAPSE] Remote save request failed: ${err.message}`);
                 resolve();
             });
 
@@ -1263,14 +1263,14 @@ export class CanvasPanel {
             return;
         }
 
-        // _startServerProcess()가 4단계 탐색 (attach → attach → kill → spawn) 수행
+        // _startServerProcess() performs a 4-step discovery (attach → attach → kill → spawn)
         await this._startServerProcess();
     }
 
     private _restartServerProcess(): void {
         this._externalServer = false;
-        this._panel.webview.postMessage({ command: 'serverStatus', text: '🔄 구버전 서버를 새 버전으로 재시작 중...' });
-        cp.exec('pkill -f "standalone.js"', () => {
+        this._panel.webview.postMessage({ command: 'serverStatus', text: '🔄 Restarting the old server with the new version...' });
+        cp.execFile('pkill', ['-f', 'standalone.js'], () => {
             setTimeout(() => this._startServerProcess(), 1500);
         });
     }
@@ -1279,7 +1279,7 @@ export class CanvasPanel {
         this._externalServer = false;
         this._isServerOwner = true;
 
-        // ① _serverPort(3000) 직접 탐색
+        // ① directly probe _serverPort(3000)
         const serverInfo = await this._readServerInfo();
         if (await this._discoverExistingServer(this._serverPort, serverInfo?.adminSecret)) {
             Logger.info(`[Collaboration Server] Reusing server on port ${this._serverPort}`);
@@ -1288,7 +1288,7 @@ export class CanvasPanel {
             return;
         }
 
-        // ② .server_info의 다른 포트 탐색
+        // ② probe other ports from .server_info
         if (serverInfo?.port && serverInfo.port !== this._serverPort) {
             const attachedPort = serverInfo.port;
             if (await this._discoverExistingServer(attachedPort, serverInfo.adminSecret)) {
@@ -1299,14 +1299,14 @@ export class CanvasPanel {
             }
         }
 
-        // ③ .server_info 기반 kill
+        // ③ kill based on .server_info
         await this._killServerFromServerInfo();
 
-        // ④ 새 서버 생성
+        // ④ create a new server
         await this._spawnNewServer();
     }
 
-    // ping + admin auth로 기존 서버 탐색 (attach)
+    // discover an existing server via ping + admin auth (attach)
     private async _discoverExistingServer(port: number, adminSecret?: string): Promise<boolean> {
         try {
             const pingResult = await this._pingServer(port);
@@ -1334,7 +1334,7 @@ export class CanvasPanel {
         }
     }
 
-    // .server_info 기반 다른 포트의 서버 kill
+    // kill a server on a different port based on .server_info
     private async _killServerFromServerInfo(): Promise<void> {
         const serverInfo = await this._readServerInfo();
         if (!serverInfo?.pid || !serverInfo?.port) return;
@@ -1368,7 +1368,7 @@ export class CanvasPanel {
         }
     }
 
-    // 프로세스 종료 대기 (최대 3초)
+    // wait for the process to exit (up to 3s)
     private _waitForProcessExit(pid: number): Promise<void> {
         return new Promise((resolve) => {
             let elapsed = 0;
@@ -1382,7 +1382,7 @@ export class CanvasPanel {
         });
     }
 
-    // 포트 해제 대기 (최대 5초, boolean 반환)
+    // wait for the port to be released (up to 5s, returns boolean)
     private _waitForPortFree(port: number): Promise<boolean> {
         const net = require('net');
         const deadline = Date.now() + 5000;
@@ -1408,10 +1408,11 @@ export class CanvasPanel {
     }
 
     private async _spawnNewServer(): Promise<void> {
-        // 모든 기존 SYNAPSE 서버 프로세스 정리 (고아 프로세스 방지)
+        // clean up all existing SYNAPSE server processes (prevent orphan processes)
         const workspaceRoot = this._workspaceFolder ? this._workspaceFolder.uri.fsPath : this._extensionUri.fsPath;
         await new Promise<void>((resolve) => {
-            cp.exec(`pkill -f "standalone.js.*--root.*${workspaceRoot.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}"`, { timeout: 3000 }, () => resolve());
+            const _killPattern = `standalone.js.*--root.*${workspaceRoot.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`;
+            cp.execFile('pkill', ['-f', _killPattern], { timeout: 3000 }, () => resolve());
         });
         await new Promise(r => setTimeout(r, 500));
 
@@ -1441,7 +1442,7 @@ export class CanvasPanel {
             const msg = data.toString().trim();
             Logger.warn(`[Collaboration Server] ${msg}`);
             if (msg.includes('EADDRINUSE') || msg.includes('already in use') || msg.includes('listen')) {
-                this._panel.webview.postMessage({ command: 'serverError', error: `포트 ${this._serverPort}가 이미 사용 중입니다. 기존 서버를 먼저 중지해주세요.` });
+                this._panel.webview.postMessage({ command: 'serverError', error: `Port ${this._serverPort} is already in use. Please stop the existing server first.` });
             }
         });
 
@@ -1455,13 +1456,13 @@ export class CanvasPanel {
             Logger.info(`[Collaboration Server] exited with code ${code}`);
             this._serverProcess = null;
             if (code !== 0 && code !== null) {
-                this._panel.webview.postMessage({ command: 'serverError', error: `서버가 비정상 종료되었습니다 (exit code: ${code})` });
+                this._panel.webview.postMessage({ command: 'serverError', error: `The server exited abnormally (exit code: ${code})` });
             } else {
                 this._panel.webview.postMessage({ command: 'serverStopped' });
             }
         });
 
-        // 서버가 준비될 때까지 health 폴링
+        // health polling until the server is ready
         this._waitForServerReady();
     }
 
@@ -1477,7 +1478,7 @@ export class CanvasPanel {
                         const data = JSON.parse(body);
                         if (data.status === 'ok') {
                             clearInterval(poll);
-                            // 새 서버 시작 시 admin auth로 토큰 획득
+                            // acquire a token via admin auth when starting a new server
                             const serverInfo = await this._readServerInfo();
                             if (serverInfo?.adminSecret) {
                                 const token = await this._authenticateAdmin(this._serverPort, serverInfo.adminSecret);
@@ -1496,14 +1497,14 @@ export class CanvasPanel {
                     } catch {}
                     if (attempts >= 30) {
                         clearInterval(poll);
-                        this._panel.webview.postMessage({ command: 'serverError', error: '서버가 시작되지 않았습니다.' });
+                        this._panel.webview.postMessage({ command: 'serverError', error: 'The server did not start.' });
                     }
                 });
             });
             req.on('error', () => {
                 if (attempts >= 30) {
                     clearInterval(poll);
-                    this._panel.webview.postMessage({ command: 'serverError', error: '서버가 시작되지 않았습니다.' });
+                    this._panel.webview.postMessage({ command: 'serverError', error: 'The server did not start.' });
                 }
             });
             req.setTimeout(1000, () => { req.destroy(); });
@@ -1511,7 +1512,7 @@ export class CanvasPanel {
     }
 
     private async _onServerReady(): Promise<void> {
-        // _sessionToken은 _discoverExistingServer() 또는 _waitForServerReady()에서 이미 설정됨
+        // _sessionToken is already set in _discoverExistingServer() or _waitForServerReady()
         this._panel.webview.postMessage({
             command: 'loginResult',
             success: true,
@@ -1520,16 +1521,16 @@ export class CanvasPanel {
             host: 'localhost',
             port: String(this._serverPort)
         });
-        // 서버 자신의 물리적 상태를 VSCode가 직접 파일 읽어서 다이렉트 주입
+        // VSCode reads the file directly and injects the server's own physical state
         // await this.sendProjectState(false, true); // [v0.3.30] Prevent UI overwrite that deletes client nodes
         this.handleGetConnectedClients();
         this._fetchClientLayers('localhost', String(this._serverPort));
         this._panel.webview.postMessage({ command: 'serverStarted', port: this._serverPort });
 
-        // 관리자 호스트용 실시간 폴링 활성화 (Phase 1A Fix)
+        // enable real-time polling for the admin host (Phase 1A Fix)
         this._startSSEChannel();
         this._startVersionPolling();
-        // 클라이언트 접속/레이어 상태도 주기적으로 갱신 (10초 간격)
+        // also periodically refresh client connection/layer state (every 10s)
         setInterval(() => {
             this.handleGetConnectedClients();
             this._fetchClientLayers('localhost', String(this._serverPort));
@@ -1595,11 +1596,11 @@ export class CanvasPanel {
         }
         if (this._externalServer) {
             this._externalServer = false;
-            cp.exec('pkill -f "standalone.js"', (err) => {
+            cp.execFile('pkill', ['-f', 'standalone.js'], (err) => {
                 if (err) {
                     Logger.warn(`[Collaboration Server] pkill failed: ${err.message}`);
                 }
-                // 서버가 실제로 중지될 때까지 폴링
+                // poll until the server has actually stopped
                 let attempts = 0;
                 const poll = setInterval(() => {
                     attempts++;
@@ -1657,7 +1658,7 @@ export class CanvasPanel {
                         if (!result.mountSuccess) {
                             Logger.warn(`[Login] SSH mount failed: ${result.mountError || 'unknown'}`);
                         }
-                        this._fetchAccountsForLayer(); // fire & forget: layer 등록
+                        this._fetchAccountsForLayer(); // fire & forget: layer registration
                         this._panel.webview.postMessage({
                             command: 'loginResult',
                             success: true,
@@ -1666,22 +1667,22 @@ export class CanvasPanel {
                             user: result.user,
                             server: result.server
                         });
-                        // 로그인 성공 후 접속자 현황
+                        // connected users status after a successful login
                         this.handleGetConnectedClients();
-                        // 클라이언트 workspaceFolder 스캔 → 서버에 푸시
+                        // scan the client workspaceFolder → push to the server
                         this._pushClientState(host, parseInt(port, 10));
-                        // 자동 재푸시 watcher 시작
+                        // start the auto re-push watcher
                         this._startPushWatcher();
                         this._fetchServerState(host, port);
                         
-                        // 모든 접속자는 SSE 채널을 개방해야 함
+                        // all connected users must open an SSE channel
                         this._startSSEChannel();
 
-                        // 관리자: 클라이언트 접속 감지용 version polling
+                        // admin: version polling to detect client connections
                         if (this._isServerOwner) {
                             this._startVersionPolling();
                         } else {
-                            // 클라이언트도 주기적으로 접속자 현황과 레이어 가시성 정보를 갱신 (10초 간격)
+                            // the client also periodically refreshes connected users status and layer visibility info (every 10s)
                             setInterval(() => {
                                 this.handleGetConnectedClients();
                                 this._fetchClientLayers(host, String(port));
@@ -1709,12 +1710,12 @@ export class CanvasPanel {
         req.end();
     }
 
-    // [v0.3.30] 로그인 후 client layer 등록을 위해 계정 목록 fetch
+    // [v0.3.30] fetch the account list to register the client layer after login
     private _fetchAccountsForLayer(): void {
         this.handleLoadAccounts();
     }
 
-    // 로그인 후 서버 state를 fetch하여 webview에 전송
+    // fetch the server state after login and send it to the webview
     private _getAuthHeaders(): Record<string, string> {
         return this._sessionToken ? { Authorization: `Bearer ${this._sessionToken}` } : {};
     }
@@ -1743,7 +1744,7 @@ export class CanvasPanel {
                             console.log(`[Diagnostic] First client node:`, JSON.stringify(clientNodes[0], null, 2));
                         }
                         
-                        // Perspective Swap: 각자는 자신의 노드를 메인(user)으로, 남의 노드는 고스트(external)로 본다
+                        // Perspective Swap: each person sees their own nodes as main (user) and others' nodes as ghosts (external)
                         if (this._connUserId) {
                             const myUserId = this._connUserId;
                             const isAdmin = myUserId === '_server_admin_';
@@ -1831,7 +1832,7 @@ export class CanvasPanel {
         req.end();
     }
 
-    // 클라이언트 workspaceFolder 스캔 → 서버에 푸시 (HTTP push 방식)
+    // scan the client workspaceFolder → push to the server (HTTP push method)
     private async _pushClientState(host: string, port: number): Promise<void> {
         const workspaceFolder = this._workspaceFolder;
         if (!workspaceFolder) return;
@@ -1845,7 +1846,7 @@ export class CanvasPanel {
             const edges: any[] = [];
             const clusters: any[] = [];
 
-            // SynapseIgnore 로드 (최초 1회)
+            // load SynapseIgnore (once, on first run)
             if (!this._synapseIgnore) {
                 this._synapseIgnore = new SynapseIgnore();
                 this._synapseIgnore.load(rootPath);
@@ -1915,7 +1916,7 @@ export class CanvasPanel {
 
             walk(rootPath);
 
-            // [v0.3.30] 추가: project_state.json에서 manual node 가져와서 포함
+            // [v0.3.30] added: fetch manual nodes from project_state.json and include them
             try {
                 const uri = vscode.Uri.joinPath(workspaceFolder.uri, 'data', 'project_state.json');
                 const data = await vscode.workspace.fs.readFile(uri);
@@ -1925,7 +1926,7 @@ export class CanvasPanel {
                 if (projectState && projectState.nodes) {
                     projectState.nodes.forEach((n: any) => {
                         if (n.id && n.id.startsWith('node_manual_')) {
-                            // 클라이언트 레이어 정보 주입
+                            // inject client layer info
                             const manualNode = { ...n, clientLayer: userId, data: { ...n.data, clientLayer: userId, clientUsername: username } };
                             nodes.push(manualNode);
                             clientNodeIds.add(n.id);
@@ -2073,7 +2074,7 @@ export class CanvasPanel {
         }
     }
 
-    // FileSystemWatcher 시작 (자동 재푸시)
+    // start FileSystemWatcher (auto re-push)
     private _startPushWatcher(): void {
         if (!this._workspaceFolder || this._pushWatcher) return;
 
@@ -2084,7 +2085,7 @@ export class CanvasPanel {
             const relPath = path.relative(this._workspaceFolder!.uri.fsPath, uri.fsPath);
             const normalized = relPath.replace(/[\/\\]/g, '/');
 
-            // 무한 루프 방지
+            // prevent infinite loops
             if (normalized.startsWith('data/') || normalized.startsWith('.synapse/')) return;
             if (this._synapseIgnore?.isIgnored(normalized)) return;
 
@@ -2100,7 +2101,7 @@ export class CanvasPanel {
         Logger.info('[ClientPush] File watcher started');
     }
 
-    // 중복 push 방지 래퍼
+    // wrapper to prevent duplicate pushes
     private _pushClientStateSafe(): void {
         if (this._pushInFlight) return;
         if (!this._connHost || !this._connPort) return;
@@ -2108,12 +2109,12 @@ export class CanvasPanel {
         try {
             this._pushClientState(this._connHost, this._connPort);
         } finally {
-            // push는 비동기이므로 즉시 해제하지 않고 약간의 딜레이 후 해제
+            // push is asynchronous, so release after a small delay instead of immediately
             setTimeout(() => { this._pushInFlight = false; }, 1000);
         }
     }
 
-    // FileSystemWatcher 정리
+    // clean up FileSystemWatcher
     private _stopPushWatcher(): void {
         if (this._pushWatcher) {
             this._pushWatcher.dispose();
@@ -2127,7 +2128,7 @@ export class CanvasPanel {
         Logger.info('[ClientPush] File watcher stopped');
     }
 
-    // 관리자 version polling (60초 간격)
+    // admin version polling (every 60s)
     private _startVersionPolling(): void {
         if (this._versionPollTimer) return;
         this._versionPollTimer = setInterval(async () => {
@@ -2142,7 +2143,7 @@ export class CanvasPanel {
             } catch (e: any) {
                 Logger.warn(`[VersionPoll] Tick error: ${e.message}`);
             }
-        }, 10000); // 10초 간격 (임시 — 추후 이벤트 기반으로 전환)
+        }, 10000); // every 10s (temporary — switch to event-based later)
         Logger.info('[VersionPoll] Started (10s interval)');
     }
 
@@ -2498,14 +2499,14 @@ export class CanvasPanel {
     }
 
     private async _ensureServerReady(resultCommand: string): Promise<boolean> {
-        // health check로 서버 생존 확인 (프로세스 참조와 무관)
+        // confirm the server is alive via health check (independent of the process reference)
         try {
             await this._healthCheck();
             return true;
         } catch {
-            // health check 실패 시 프로세스 참조도 초기화
+            // reset the process reference too when the health check fails
             this._serverProcess = null;
-            this._panel.webview.postMessage({ command: resultCommand, success: false, error: '서버가 실행 중이 아닙니다. 먼저 서버를 시작하세요.' });
+            this._panel.webview.postMessage({ command: resultCommand, success: false, error: 'The server is not running. Please start the server first.' });
             return false;
         }
     }
@@ -2670,7 +2671,7 @@ export class CanvasPanel {
             this._serverProcess.kill('SIGTERM');
             this._serverProcess = null;
         } else if (this._externalServer) {
-            cp.exec('pkill -f "standalone.js"');
+            cp.execFile('pkill', ['-f', 'standalone.js'], () => { /* best-effort cleanup */ });
         }
 
         this._panel.dispose();
@@ -2684,9 +2685,9 @@ export class CanvasPanel {
     }
 
     /**
-     * 데이터 위생 원칙 2: 자동 정규화 (Auto-Normalization)
-     * - 기본값과 동일한 속성 제거 (Pruning)
-     * - JSON 키를 알파벳 순으로 정렬하여 Git Diff 최소화
+     * Data hygiene principle 2: Auto-Normalization
+     * - remove properties identical to the default value (Pruning)
+     * - sort JSON keys alphabetically to minimize the Git Diff
      */
     private async handleTestLogic() {
         const workspaceFolder = this._workspaceFolder;
@@ -2831,7 +2832,7 @@ export class CanvasPanel {
         const byteSize = Buffer.byteLength(stateString, 'utf8');
         console.log(`[SYNAPSE:v0.2.18.1] Exporting state - Size: ${byteSize} bytes (UTF-8)`);
 
-        // 1. 기본값 제거 (Pruning)
+        // 1. remove default values (Pruning)
         const pruneDefaults = (obj: any, defaults: any): any => {
             if (!obj || typeof obj !== 'object') return obj;
 
@@ -2840,12 +2841,12 @@ export class CanvasPanel {
                 const value = obj[key];
                 const defaultValue = defaults?.[key];
 
-                // 기본값과 동일하면 제거
+                // remove if identical to the default value
                 if (defaultValue !== undefined && JSON.stringify(value) === JSON.stringify(defaultValue)) {
                     continue;
                 }
 
-                // 재귀적으로 처리
+                // process recursively
                 if (typeof value === 'object' && value !== null && value !== '[Circular]') {
                     pruned[key] = pruneDefaults(value, defaultValue);
                 } else {
@@ -2855,7 +2856,7 @@ export class CanvasPanel {
             return pruned;
         };
 
-        // 기본값 정의
+        // default value definitions
         const defaults = {
             visual: {
                 color: '#458588',
@@ -2863,7 +2864,7 @@ export class CanvasPanel {
             }
         };
 
-        // 2. 키 정렬 함수
+        // 2. key sorting function
         const sortKeys = (obj: any): any => {
             if (!obj || typeof obj !== 'object') return obj;
             if (Array.isArray(obj)) return obj.map(sortKeys);
@@ -2876,7 +2877,7 @@ export class CanvasPanel {
             return sorted;
         };
 
-        // 3. 정규화 적용
+        // 3. apply normalization
         const prunedState = pruneDefaults(safeState, {});
         const sortedState = sortKeys(prunedState);
 
@@ -2902,7 +2903,7 @@ export class CanvasPanel {
             };
         }
 
-        // 4. 정렬된 JSON 문자열 반환
+        // 4. return the sorted JSON string
         return JSON.stringify(sortedState, null, 2);
     }
 
@@ -2940,7 +2941,7 @@ export class CanvasPanel {
                     const ext = path.extname(file).toLowerCase();
                     const supportedExts = ['.ts', '.js', '.tsx', '.jsx', '.py', '.c', '.h', '.cpp', '.hpp', '.rs', '.csv', '.md', '.json', '.yml', '.yaml', '.txt', '.csv'];
                     if (!supportedExts.includes(ext) || ext === '') {
-                        vscode.window.showWarningMessage(`[SYNAPSE] ⚠️ ${file}: 연결할 수 없는 파일 형식입니다. (확장자가 필요합니다)`);
+                        vscode.window.showWarningMessage(`[SYNAPSE] ⚠️ ${file}: this file type cannot be connected. (a file extension is required)`);
                         return; // Block edge creation
                     }
                 }
@@ -3042,7 +3043,7 @@ export class CanvasPanel {
                 }
             }
 
-            // 저장 (정규화 적용)
+            // save (apply normalization)
             const normalizedJson = this.normalizeProjectState(projectState);
             await vscode.workspace.fs.writeFile(projectStateUri, Buffer.from(normalizedJson, 'utf8'));
             console.log('[SYNAPSE] Manual edge persisted successfully.');
@@ -3056,7 +3057,7 @@ export class CanvasPanel {
             }
             vscode.window.setStatusBarMessage(notificationMsg, 5000);
 
-            // 캔버스 새로고침
+            // refresh the canvas
             // await this.sendProjectState(false, true); // [v0.3.30] Prevent UI overwrite that deletes client nodes
         } catch (error) {
             console.error('[SYNAPSE] Failed to create manual edge:', error);
@@ -3098,14 +3099,14 @@ export class CanvasPanel {
         }
 
         const choice = await vscode.window.showWarningMessage(
-            `[SYNAPSE] 진짜로 소스 코드에서 연결을 끊으시겠습니까?\n\n` +
-            `"${actualFromFile}" 파일에 있는 "${actualToFile}" 의 import 구문이 완전히 삭제됩니다.\n` +
-            `⚠️ 이 작업은 되돌릴 수 없습니다.`,
+            `[SYNAPSE] Do you really want to break this connection in the source code?\n\n` +
+            `The import statement for "${actualToFile}" in the file "${actualFromFile}" will be completely deleted.\n` +
+            `⚠️ This action cannot be undone.`,
             { modal: true },
-            '💣 삭제 (파괴적)', '❌ 취소'
+            '💣 Delete (destructive)', '❌ Cancel'
         );
 
-        if (choice !== '💣 삭제 (파괴적)') {
+        if (choice !== '💣 Delete (destructive)') {
             this._panel.webview.postMessage({ command: 'edgeDeletedSource', edgeId, success: false });
             return;
         }
@@ -3122,7 +3123,7 @@ export class CanvasPanel {
                 Logger.warn(`[SYNAPSE] Source removal unsuccessful: ${result.message} (File: ${actualFromFile})`);
                 // Even if source removal fails, we might want to continue deleting logically if the user insists
                 // But for now, let's keep the existing hotfix behavior
-                vscode.window.showWarningMessage(`[SYNAPSE] 소스 내 import 검색 실패 (캔버스 연결만 끊습니다): ${result.message}`);
+                vscode.window.showWarningMessage(`[SYNAPSE] Failed to find the import in the source (breaking the canvas connection only): ${result.message}`);
             }
 
             // Remove from project_state and UI regardless of source file success
@@ -3131,10 +3132,10 @@ export class CanvasPanel {
             this._panel.webview.postMessage({ command: 'edgeDeletedSource', edgeId, success: true });
 
             if (result.success) {
-                vscode.window.showInformationMessage(`[SYNAPSE] ✅ 소스 코드 주석처리 완료: ${result.importLine}`);
+                vscode.window.showInformationMessage(`[SYNAPSE] ✅ Source code commented out: ${result.importLine}`);
             }
         } catch (e) {
-            vscode.window.showErrorMessage(`[SYNAPSE] 엣지 삭제 중 오류 발생: ${e}`);
+            vscode.window.showErrorMessage(`[SYNAPSE] Error while deleting edge: ${e}`);
             this._panel.webview.postMessage({ command: 'edgeDeletedSource', edgeId, success: false });
         }
     }
@@ -3142,13 +3143,13 @@ export class CanvasPanel {
     // [v0.2.17] Handle edge deletion initiated by the trash badge on the UI
     private async handleRequestDeleteEdgeUI(edgeId: string) {
         const choice = await vscode.window.showWarningMessage(
-            `[SYNAPSE] 이 엣지를 휴지통으로 지우시겠습니까? \n\n` +
-            `(로직 편집 모드가 활성화되어 있다면 소스 코드 참조도 함께 주석 처리됩니다.)`,
+            `[SYNAPSE] Move this edge to the trash? \n\n` +
+            `(If logic edit mode is active, the source code reference will also be commented out.)`,
             { modal: true },
-            '💣 삭제', '❌ 취소'
+            '💣 Delete', '❌ Cancel'
         );
 
-        if (choice === '💣 삭제') {
+        if (choice === '💣 Delete') {
             const isEditLogicMode = this._workspaceFolder && vscode.workspace.getConfiguration('synapse').get('editLogicMode', false);
             // We just let the backend decide whether to prune source based on the mode or just blindly remove it from state
             // since we don't have fromFile/toFile passed directly, we'll try to resolve it dynamically from handleRequestDeleteEdgeSource if needed
@@ -3208,7 +3209,7 @@ export class CanvasPanel {
             const normalizedJson = this.normalizeProjectState(finalState);
             await vscode.workspace.fs.writeFile(projectStateUri, Buffer.from(normalizedJson, 'utf8'));
 
-            // 3. 소스 코드 동기화 (Hibernate 로직)
+            // 3. sync the source code (Hibernate logic)
             const refactorer = new EdgeCodeRefactorer();
             const nodesArr = Object.values(finalState.nodes);
             const fromNode = nodesArr.find((n: any) => n.id === from);
@@ -3329,7 +3330,7 @@ export class CanvasPanel {
                 if (result.ok) deletedCount++;
             }
 
-            // 🔥 [IMMEDIATE REACTION] 노드 삭제를 엔진에 반영한 직후 즉시 화면 갱신
+            // 🔥 [IMMEDIATE REACTION] refresh the view immediately right after applying the node deletion to the engine
             // await this.sendProjectState(false, true); // [v0.3.30] Prevent UI overwrite that deletes client nodes
 
             // 2. Persistence
@@ -3340,11 +3341,11 @@ export class CanvasPanel {
             // 3. Cascading Cleanup & Physical Deletion (Keep existing UI logic)
             if (deletedNodeLabels.length > 0) {
                 const pruneChoice = await vscode.window.showInformationMessage(
-                    `[SYNAPSE] 삭제된 노드(${deletedNodeLabels.length}개)에 대한 물리적 파일과 참조(Import)를 모두 정리하시겠습니까?`,
-                    '🧹 완전 정리 (File + References)', '아니오'
+                    `[SYNAPSE] Clean up all physical files and import references for the deleted node(s) (${deletedNodeLabels.length})?`,
+                    '🧹 Full Cleanup (File + References)', 'No'
                 );
 
-                if (pruneChoice === '🧹 완전 정리 (File + References)') {
+                if (pruneChoice === '🧹 Full Cleanup (File + References)') {
                     // Part A: Prune References
                     const refactorer = new EdgeCodeRefactorer();
                     let affectedTotal = 0;
@@ -3368,7 +3369,7 @@ export class CanvasPanel {
                     }
 
                     if (affectedTotal > 0 || filesToDelete.length > 0) {
-                        vscode.window.showInformationMessage(`[SYNAPSE] ${filesToDelete.length}개의 파일을 삭제하고 ${affectedTotal}개의 참조를 정리했습니다.`);
+                        vscode.window.showInformationMessage(`[SYNAPSE] Deleted ${filesToDelete.length} file(s) and cleaned up ${affectedTotal} reference(s).`);
                     }
                 }
             }
@@ -3433,7 +3434,7 @@ export class CanvasPanel {
 
             if (!edge) {
                 Logger.error(`[CanvasPanel] requestConfirmEdge FAILED: Edge ${edgeId} (from: ${fromFile}, to: ${toFile}) not found.`);
-                vscode.window.showErrorMessage(`[SYNAPSE] 확정 실패: 엣지 데이터를 찾을 수 없습니다. (ID: ${edgeId})`);
+                vscode.window.showErrorMessage(`[SYNAPSE] Confirmation failed: edge data not found. (ID: ${edgeId})`);
                 this._isProcessingConfirm = false; 
                 return;
             }
@@ -3469,16 +3470,16 @@ export class CanvasPanel {
             actualFromFile = actualFromFile?.replace(/^[📄📁]\s*/, '').trim() ?? null;
             actualToFile = actualToFile?.replace(/^[📄📁]\s*/, '').trim() ?? null;
 
-            // [v0.2.23] Extension Guard: 확정 시점에 확장자 체크하여 가상 노드 연결 차단
+            // [v0.2.23] Extension Guard: check the file extension at confirmation time to block virtual node connections
             if (actualFromFile) {
                 const ext = path.extname(actualFromFile).toLowerCase();
                 const supportedExts = ['.ts', '.js', '.tsx', '.jsx', '.py', '.c', '.h', '.cpp', '.hpp', '.rs'];
 
                 // [v0.3.10] Ignore ext check for manual proxy files if they don't have classical source extensions
                 if (actualFromFile.includes('.') && (!supportedExts.includes(ext) || ext === '')) {
-                    vscode.window.showWarningMessage(`[SYNAPSE] ⚠️ ${actualFromFile}: 연결할 수 없는 노드 타입입니다. (확장자가 없는 파일은 소스 연결 지원 불가)`);
+                    vscode.window.showWarningMessage(`[SYNAPSE] ⚠️ ${actualFromFile}: this node type cannot be connected. (files without an extension do not support source linking)`);
 
-                    // 강제 종료 및 임시 엣지 파기
+                    // force-quit and discard the temporary edge
                     if (edge) {
                         // Create a NEW snapshot for deletion to avoid mutating direct engine state
                         const finalSnap = canvasEngine.getFinalSnapshot();
@@ -3491,18 +3492,18 @@ export class CanvasPanel {
                         };
                         
                         await vscode.workspace.fs.writeFile(stateUri, Buffer.from(this.normalizeProjectState(newState), 'utf8'));
-                        // UI에서도 삭제
+                        // delete from the UI as well
                         this._panel.webview.postMessage({ command: 'deleteEdgeUI', edgeId: edgeId });
                     }
-                    return; // 프로세스 중단
+                    return; // abort the process
                 }
             }
 
             const choice = await vscode.window.showInformationMessage(
-                `[SYNAPSE] 이 엣지를 확정하시겠습니까?\n${actualFromFile || '?'} → ${actualToFile || '?'}\n\n확정 시 ${actualFromFile || '상위 모듈'} 최상단에 import 문이 삽입됩니다.`,
-                { modal: true }, '✅ 확정', '❌ 취소'
+                `[SYNAPSE] Confirm this edge?\n${actualFromFile || '?'} → ${actualToFile || '?'}\n\nOn confirmation, an import statement will be inserted at the top of ${actualFromFile || 'the parent module'}.`,
+                { modal: true }, '✅ Confirm', '❌ Cancel'
             );
-            if (choice !== '✅ 확정') return;
+            if (choice !== '✅ Confirm') return;
 
             // 1. Update Edge Status via Engine
             canvasEngine.dispatch('UPDATE_EDGE', { 
@@ -3529,13 +3530,13 @@ export class CanvasPanel {
                 to: edge.to 
             });
 
-            // 2. fromFile 최상단에 import 문 삽입
+            // 2. insert an import statement at the top of fromFile
             if (actualFromFile && actualToFile) {
                 const ext = path.extname(actualFromFile).toLowerCase();
                 const supportedExts = ['.ts', '.js', '.tsx', '.jsx', '.py', '.c', '.h', '.cpp', '.hpp', '.rs'];
 
                 if (!supportedExts.includes(ext)) {
-                    vscode.window.showErrorMessage(`[SYNAPSE] ⚠️ ${actualFromFile}: 확장자가 없는 파일(가상 노드)은 코드 주입을 지원하지 않습니다. (.py, .ts, .js 파일만 가능)`);
+                    vscode.window.showErrorMessage(`[SYNAPSE] ⚠️ ${actualFromFile}: files without an extension (virtual nodes) do not support code injection. (only .py, .ts, .js files are supported)`);
                     return;
                 }
 
@@ -3569,7 +3570,7 @@ export class CanvasPanel {
                     vscode.window.showWarningMessage(`[SYNAPSE] ⚠️ ${result.message}`);
                 }
             } else {
-                vscode.window.showWarningMessage('[SYNAPSE] 파일 경로를 찾을 수 없어 코드 주입을 건너뜁니까.');
+                vscode.window.showWarningMessage('[SYNAPSE] File path not found, skipping code injection.');
             }
 
             this._panel.webview.postMessage({ command: 'edgeConfirmed', edgeId });
@@ -3579,7 +3580,7 @@ export class CanvasPanel {
             // Authoritative: true to bypass interaction lock
             // await this.sendProjectState(false, true); // [v0.3.30] Prevent UI overwrite that deletes client nodes
         } catch (e) {
-            vscode.window.showErrorMessage(`[SYNAPSE] 확정 실패: ${e}`);
+            vscode.window.showErrorMessage(`[SYNAPSE] Confirmation failed: ${e}`);
         } finally {
             this._isProcessingConfirm = false;
         }
@@ -3590,7 +3591,7 @@ export class CanvasPanel {
         const workspaceFolder = this._workspaceFolder;
         if (!workspaceFolder) return;
 
-        // STEP 1: Disk Purge - project_state.json 물리적 초기화
+        // STEP 1: Disk Purge - physically reset project_state.json
         const emptyState = { nodes: [], edges: [], clusters: [] };
         const uri = vscode.Uri.joinPath(workspaceFolder.uri, 'data', 'project_state.json');
         try {
@@ -3598,22 +3599,22 @@ export class CanvasPanel {
             Logger.info('[CanvasPanel] STEP 1: Disk Purge complete.');
         } catch (e) {
             Logger.error('[CanvasPanel] Failed to reset project state:', e);
-            vscode.window.showErrorMessage(`[SYNAPSE] 초기화 실패: ${e}`);
+            vscode.window.showErrorMessage(`[SYNAPSE] Reset failed: ${e}`);
             return;
         }
 
-        // STEP 2: Memory Flush - 익스텐션 호스트 내 상태 변수 초기화
-        // (sendProjectState는 파일을 다시 읽으므로 별도 초기화 불필요, 파일이 이미 비어있음)
+        // STEP 2: Memory Flush - reset the state variables inside the extension host
+        // (sendProjectState re-reads the file, so no separate reset is needed; the file is already empty)
         Logger.info('[CanvasPanel] STEP 2: Memory Flush complete (state will be re-read from empty file).');
 
-        // STEP 3: Visual Reset - 웹뷰에 RESET_CANVAS 신호 전송
+        // STEP 3: Visual Reset - send the RESET_CANVAS signal to the webview
         this._panel.webview.postMessage({ command: 'resetCanvas' });
         Logger.info('[CanvasPanel] STEP 3: Visual Reset signal sent to webview.');
 
         // STEP 4: Re-Bootstrap Prompt
         const choice = await vscode.window.showInformationMessage(
-            '🧹 캔버스가 깨끗해졌습니다. 이제 GEMINI.md를 불러올까요?',
-            'Bootstrap', '닫기'
+            '🧹 The canvas has been cleared. Load GEMINI.md now?',
+            'Bootstrap', 'Close'
         );
         if (choice === 'Bootstrap') {
             await this.handleReBootstrap();
@@ -3625,7 +3626,7 @@ export class CanvasPanel {
         if (!workspaceFolder) return;
 
         const confirm = await vscode.window.showWarningMessage(
-            '프로젝트 지도를 초기화하고 다시 스캔하시겠습니까? (수동으로 작업한 내용은 삭제됩니다)',
+            'Reset the project map and rescan? (any manual work will be deleted)',
             { modal: true },
             'Deep Reset'
         );
@@ -3730,7 +3731,7 @@ export class CanvasPanel {
             });
 
             if (result.success) {
-                // 캔버스에 플로우 데이터 전송
+                // send the flow data to the canvas
                 this._panel.webview.postMessage({
                     command: 'flowData',
                     data: result.flowData
@@ -3746,7 +3747,7 @@ export class CanvasPanel {
     }
 
     private async handleAnalyzeGemini(filePath: string) {
-        // AI 분석 시작 알림
+        // notify that AI analysis is starting
         console.log(`[SYNAPSE] Analyzing GEMINI.md: ${filePath}`);
 
         try {
@@ -3759,11 +3760,11 @@ export class CanvasPanel {
 
             const structure = result.structure;
 
-            // 3. 순서도 생성 (제안 상태의 노드/엣지 반환)
+            // 3. generate the flowchart (returns nodes/edges in proposal state)
             const generator = new FlowchartGenerator();
             const { nodes: allProposedNodes, edges } = generator.generateInitialFlowchart(structure);
 
-            // 3.5. 기존 노드와 대조하여 중복 필터링
+            // 3.5. duplicate filtering by comparing against existing nodes
             const workspaceFolder = this._workspaceFolder;
             let currentState: any = { nodes: [] };
             if (workspaceFolder) {
@@ -3781,8 +3782,8 @@ export class CanvasPanel {
             this.proposedNodes = filteredNodes;
             this.proposedEdges = edges;
 
-            // 4. 제안(Proposal) 상태로 웹뷰에 전송
-            // 이 데이터는 아직 저장되지 않은 상태이며, 사용자가 승인해야 저장됨
+            // 4. send to the webview in Proposal state
+            // this data is not yet saved; it is only saved after the user approves it
             this._panel.webview.postMessage({
                 command: 'projectProposal',
                 data: {
@@ -3960,7 +3961,7 @@ export class CanvasPanel {
                 );
 
                 let isValid = true;
-                let validationMessage = '연결이 유효합니다. (LogicAnalyzer ✅)';
+                let validationMessage = 'Connection is valid. (LogicAnalyzer ✅)';
                 let visualStyle: any = { color: '#b8bb26', style: 'solid', thickness: 2 }; // Pass
 
                 if (relevantIssues.length > 0) {
@@ -4012,7 +4013,7 @@ export class CanvasPanel {
                 return;
             }
 
-            // 1. 기존 프로젝트 상태 읽기
+            // 1. read the existing project state
             const projectStateUri = vscode.Uri.joinPath(this._workspaceFolder.uri, 'data', 'project_state.json');
             let state: any = { nodes: [], edges: [], clusters: [] };
             try {
@@ -4024,7 +4025,7 @@ export class CanvasPanel {
 
             const analyzer = new LogicAnalyzer();
             
-            // 2. 현재 엣지를 임시로 추가하여 검사 (상태에 없는 새 엣지일 수 있으므로)
+            // 2. temporarily add the current edge to inspect it (it may be a new edge not yet in the state)
             const tempEdge = {
                 id: edgeId,
                 from: fromNode.id,
@@ -4034,7 +4035,7 @@ export class CanvasPanel {
                 visual: { thickness: 2, style: 'solid', color: '#665c54' }
             };
 
-            // 노드 리스트에 from/to가 최신 상태로 들어있도록 덮어쓰기
+            // overwrite so that from/to are present in the node list in their latest state
             const existingNodes = state.nodes || [];
             const tempNodes = existingNodes.filter((n: any) => n.id !== fromNode.id && n.id !== toNode.id);
             tempNodes.push(fromNode, toNode);
@@ -4045,16 +4046,16 @@ export class CanvasPanel {
                 edges: [...(state.edges || []), tempEdge]
             };
 
-            // 3. LogicAnalyzer 가동
+            // 3. run LogicAnalyzer
             const issues = analyzer.analyze(tempState as any, this._workspaceFolder.uri.fsPath);
 
-            // 해당 엣지와 연관된 이슈만 필터링
+            // filter to only the issues related to this edge
             const relevantIssues = issues.filter(issue =>
                 issue.nodeIds.includes(fromNode.id) && issue.nodeIds.includes(toNode.id)
             );
 
             let isValid = true;
-            let validationMessage = '연결이 유효합니다. (LogicAnalyzer ✅)';
+            let validationMessage = 'Connection is valid. (LogicAnalyzer ✅)';
             let visualStyle = undefined;
 
             if (relevantIssues.length > 0) {
@@ -4071,7 +4072,7 @@ export class CanvasPanel {
                     visualStyle = { color: '#fabd2f', style: 'dashed', thickness: 2, dashArray: '5,5' }; // Gruvbox Yellow
                 }
             } else {
-                // 통과 시 녹색
+                // green when it passes
                 visualStyle = { color: '#b8bb26', style: 'solid', thickness: 2 };
             }
 
@@ -4090,7 +4091,7 @@ export class CanvasPanel {
             // 피드백 알림
             if (!isValid) {
                 vscode.window.showErrorMessage(`[Architecture Violation] ${validationMessage}`);
-            } else if (validationMessage !== '연결이 유효합니다. (LogicAnalyzer ✅)') {
+            } else if (validationMessage !== 'Connection is valid. (LogicAnalyzer ✅)') {
                 vscode.window.showWarningMessage(`[Architecture Warning] ${validationMessage}`);
             }
 

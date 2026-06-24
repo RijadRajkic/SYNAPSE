@@ -1,6 +1,6 @@
 import * as fs from 'fs';
 import * as path from 'path';
-import { execSync, exec } from 'child_process';
+import { execSync, execFile } from 'child_process';
 import { Logger } from '../../utils/Logger';
 import { SynapseIgnore } from '../SynapseIgnore';
 
@@ -42,6 +42,16 @@ export function validateMountPath(remotePath: string): boolean {
     const forbiddenRoots = ['/home', '/etc', '/root', '/var', '/usr', '/bin', '/sbin', '/opt', '/tmp', '/proc', '/sys', '/dev', '/boot', '/lib', '/lib64', '/snap'];
     if (forbiddenRoots.includes(normalized)) return false;
 
+    return true;
+}
+
+// SSH 연결 필드 검증: execFile(인자 배열)로 셸을 거치지 않으므로 주입은 불가능하지만,
+// 형식이 올바른지 한 번 더 확인하여 잘못된 설정을 조기에 거부한다.
+export function validateSshFields(config: { sshHost: string; sshUser: string; sshPort: number; sshKey?: string }): boolean {
+    if (!/^[A-Za-z0-9._:-]+$/.test(config.sshHost || '')) return false;       // hostname or IPv4/IPv6
+    if (!/^[A-Za-z0-9._-]+$/.test(config.sshUser || '')) return false;        // unix username
+    if (!Number.isInteger(config.sshPort) || config.sshPort < 1 || config.sshPort > 65535) return false;
+    if (config.sshKey !== undefined && !/^[A-Za-z0-9._/\\:~-]+$/.test(config.sshKey)) return false;
     return true;
 }
 
@@ -91,6 +101,9 @@ export class MountManager {
         if (!validateMountPath(config.remotePath)) {
             throw new Error(`[MountManager] Invalid remotePath: "${config.remotePath}". Must be an absolute project path (not "/", no "../", no "~").`);
         }
+        if (!validateSshFields(config)) {
+            throw new Error(`[MountManager] Invalid SSH connection fields (host/user/port/key).`);
+        }
         if (this.mounts.has(config.username)) {
             const existing = this.mounts.get(config.username)!;
             Logger.info(`[MountManager] Already mounted: ${config.username} at ${existing.mountPoint}`);
@@ -102,11 +115,14 @@ export class MountManager {
             fs.mkdirSync(mountPoint, { recursive: true });
         }
 
-        const sshKeyArg = config.sshKey ? `-o IdentityFile=${config.sshKey}` : '';
-        const cmd = `sshfs -o default_permissions${sshKeyArg ? ' ' + sshKeyArg : ''} -p ${config.sshPort} ${config.sshUser}@${config.sshHost}:${config.remotePath} ${mountPoint}`;
+        // execFile + 인자 배열: 셸을 거치지 않으므로 host/user/path 값으로 인한 명령 주입이 불가능하다.
+        const args = ['-o', 'default_permissions'];
+        if (config.sshKey) { args.push('-o', `IdentityFile=${config.sshKey}`); }
+        args.push('-p', String(config.sshPort));
+        args.push(`${config.sshUser}@${config.sshHost}:${config.remotePath}`, mountPoint);
 
         return new Promise((resolve, reject) => {
-            exec(cmd, { timeout: 10000 }, (error, stdout, stderr) => {
+            execFile('sshfs', args, { timeout: 10000 }, (error, stdout, stderr) => {
                 if (error) {
                     Logger.error(`[MountManager] Mount failed for ${config.username}: ${stderr || error.message}`);
                     reject(new Error(`Mount failed: ${stderr || error.message}`));
@@ -131,11 +147,27 @@ export class MountManager {
         }
 
         return new Promise((resolve) => {
-            exec(`fusermount3 -u ${mount.mountPoint} 2>/dev/null || fusermount -u ${mount.mountPoint} 2>/dev/null || umount -l ${mount.mountPoint} 2>/dev/null`, { timeout: 5000 }, () => {
+            // execFile cannot express the shell OR-chain, so try each unmounter in turn.
+            // ENOENT (binary missing, e.g. no fusermount v2) is treated like a nonzero exit → fall through.
+            const attempts: Array<[string, string[]]> = [
+                ['fusermount3', ['-u', mount.mountPoint]],
+                ['fusermount', ['-u', mount.mountPoint]],
+                ['umount', ['-l', mount.mountPoint]],
+            ];
+            const finish = () => {
                 this.mounts.delete(username);
                 Logger.info(`[MountManager] Unmounted: ${username}`);
                 resolve();
-            });
+            };
+            const tryNext = (i: number): void => {
+                if (i >= attempts.length) { finish(); return; }
+                const [bin, args] = attempts[i];
+                execFile(bin, args, { timeout: 5000 }, (error) => {
+                    if (error) { tryNext(i + 1); return; }
+                    finish();
+                });
+            };
+            tryNext(0);
         });
     }
 

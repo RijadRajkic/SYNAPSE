@@ -141,7 +141,7 @@ export class PromptLogger {
         if (!filePath) return; // [v0.3.14] No file to stage
         try {
             if (!fs.existsSync(path.join(rootPath, '.git'))) return;
-            cp.exec(`git add "${filePath}"`, { cwd: rootPath });
+            cp.execFile('git', ['add', '--', filePath], { cwd: rootPath }, () => { /* best-effort staging */ });
         } catch (e) {}
     }
 }
