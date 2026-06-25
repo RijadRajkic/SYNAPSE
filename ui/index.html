@@ -1091,6 +1091,80 @@
         body.rail-collapsed #rail-toggle { right: 0; }
         body.rail-collapsed #rail-toggle .icon { transform: rotate(180deg); }
 
+        /* Rail Overview card */
+        .rail-section-title {
+            font-size: var(--text-xs);
+            font-weight: 600;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--gn-fg-2);
+            margin-bottom: var(--space-3);
+        }
+        #rail-overview {
+            margin-top: var(--space-5);
+            border-top: 1px solid var(--gn-line);
+            padding-top: var(--space-4);
+        }
+        .rail-stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: var(--space-2);
+            margin-bottom: var(--space-4);
+        }
+        .rail-stat {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            padding: var(--space-3);
+            background: var(--gn-bg-3);
+            border: 1px solid var(--gn-line);
+            border-radius: var(--radius-md);
+        }
+        .rail-stat-val {
+            font-size: var(--text-lg);
+            font-weight: 600;
+            color: var(--gn-fg-0);
+            font-variant-numeric: tabular-nums;
+        }
+        .rail-stat-label {
+            font-size: var(--text-xs);
+            color: var(--gn-fg-2);
+        }
+        .rail-hubs { display: flex; flex-direction: column; gap: 2px; }
+        .rail-hub {
+            display: flex;
+            align-items: center;
+            gap: var(--space-2);
+            padding: 6px var(--space-2);
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            transition: background var(--dur) var(--ease);
+        }
+        .rail-hub:hover { background: var(--gn-aegean-soft); }
+        .rail-hub-rank {
+            font-size: var(--text-xs);
+            color: var(--gn-fg-2);
+            width: 14px;
+            flex: 0 0 auto;
+            font-variant-numeric: tabular-nums;
+        }
+        .rail-hub-name {
+            flex: 1;
+            font-size: var(--text-sm);
+            color: var(--gn-fg-1);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .rail-hub:hover .rail-hub-name { color: var(--gn-fg-0); }
+        .rail-hub-deg {
+            font-size: var(--text-xs);
+            color: var(--gn-aegean);
+            font-variant-numeric: tabular-nums;
+            flex: 0 0 auto;
+        }
+        .rail-hub-empty { font-size: var(--text-sm); color: var(--gn-fg-2); padding: var(--space-2); }
+
         /* Neutralize the docked panes' absolute positioning + base visibility */
         #right-rail .rail-pane {
             position: relative !important;
@@ -3114,28 +3188,41 @@ Please wait until harvesting completes.</p>
                 <button id="btn-layer-base" class="layer-btn active" style="min-width: 50px;">ON</button>
             </div>
             <div class="layer-toggle-row" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
-                <span class="layer-label" style="font-size: 13px; color: var(--fg-main);">User Custom (User) - <b id="layer-count-user" style="color: #bc7ad9;">0</b></span>
+                <span class="layer-label" style="font-size: 13px; color: var(--fg-main);">User Custom (User) - <b id="layer-count-user" style="color: var(--dtr-violet);">0</b></span>
                 <button id="btn-layer-user" class="layer-btn active" style="min-width: 50px;">ON</button>
             </div>
             <div class="layer-toggle-row" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
-                <span class="layer-label" style="font-size: 13px; color: var(--fg-main);">External Reference (External) - <b id="layer-count-external" style="color: #a89984;">0</b></span>
+                <span class="layer-label" style="font-size: 13px; color: var(--fg-main);">External Reference (External) - <b id="layer-count-external" style="color: var(--gn-fg-1);">0</b></span>
                 <button id="btn-layer-external" class="layer-btn active" style="min-width: 50px;">ON</button>
             </div>
             <div id="client-layer-rows"></div>
-            <div class="layer-toggle-row" style="display: flex; justify-content: space-between; align-items: center; margin-top: 10px; border-top: 1px solid #3c3836; padding-top: 10px;">
-                <span class="layer-label" style="font-size: 13px; color: #a89984;">Hide Leaf Nodes (noise)</span>
+            <div class="layer-toggle-row" style="display: flex; justify-content: space-between; align-items: center; margin-top: 10px; border-top: 1px solid var(--gn-line); padding-top: 10px;">
+                <span class="layer-label" style="font-size: 13px; color: var(--gn-fg-2);">Hide Leaf Nodes (noise)</span>
                 <button id="btn-toggle-leaf" class="layer-btn" style="min-width: 50px;">OFF</button>
             </div>
             <div class="layer-toggle-row" style="display: flex; justify-content: space-between; align-items: center; margin-top: 8px;">
-                <span class="layer-label" style="font-size: 13px; color: #fabd2f; font-weight: bold;">Focus Top Nodes (Top-N)</span>
+                <span class="layer-label" style="font-size: 13px; color: var(--gn-aegean); font-weight: 600;">Focus Top Nodes (Top-N)</span>
                 <button id="btn-toggle-focus" class="layer-btn" style="min-width: 50px;">OFF</button>
             </div>
             <div class="layer-toggle-row" style="display: flex; justify-content: space-between; align-items: center; margin-top: 8px;">
-                <span class="layer-label" style="font-size: 13px; color: #fe8019; font-weight: bold;">Traffic Heatmap (Beta)</span>
+                <span class="layer-label" style="font-size: 13px; color: var(--gn-gold); font-weight: 600;">Traffic Heatmap (Beta)</span>
                 <button id="btn-toggle-heatmap" class="layer-btn" style="min-width: 50px;">OFF</button>
             </div>
-            <div class="layer-action-row" style="margin-top: 15px; border-top: 1px solid #3c3836; padding-top: 12px;">
+            <div class="layer-action-row" style="margin-top: 15px; border-top: 1px solid var(--gn-line); padding-top: 12px;">
                 <button id="btn-align-role" class="protocol-btn" style="width: 100%; font-size: var(--text-sm); background: var(--gn-aegean-deep); color: var(--gn-fg-0);"><svg class="icon"><use href="#i-target"/></svg> Align Architecture (Role-based)</button>
+            </div>
+
+            <!-- Overview: live graph metrics + clickable hubs (fills the rail) -->
+            <div id="rail-overview">
+                <div class="rail-section-title">Overview</div>
+                <div class="rail-stats">
+                    <div class="rail-stat"><span class="rail-stat-val" id="ov-nodes">—</span><span class="rail-stat-label">Nodes</span></div>
+                    <div class="rail-stat"><span class="rail-stat-val" id="ov-edges">—</span><span class="rail-stat-label">Edges</span></div>
+                    <div class="rail-stat"><span class="rail-stat-val" id="ov-clusters">—</span><span class="rail-stat-label">Clusters</span></div>
+                    <div class="rail-stat"><span class="rail-stat-val" id="ov-degree">—</span><span class="rail-stat-label">Avg links</span></div>
+                </div>
+                <div class="rail-section-title" style="margin-top: var(--space-4);">Top hubs</div>
+                <div id="ov-hubs" class="rail-hubs"><div class="rail-hub-empty">Loading…</div></div>
             </div>
         </div>
     </div>
@@ -3240,6 +3327,63 @@ Please wait until harvesting completes.</p>
     <script src="engine-core.js"></script>
     <script src="webgl-renderer.js"></script>
     <script src="canvas-engine.js"></script>
+
+    <!-- Rail Overview: live graph metrics + clickable top hubs -->
+    <script>
+    (function () {
+        var EMOJI = /[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE00}-\u{FE0F}\u{200D}]/gu;
+        function clean(s) { return (s || '').replace(EMOJI, '').trim(); }
+        function deg(n) {
+            var d = (n.data && n.data.degree) || 0;
+            if (d) return d;
+            var eng = window.engine;
+            if (eng && eng.nodeStatsMap) { var s = eng.nodeStatsMap.get(n.id); if (s && s.total) return s.total; }
+            return n.degree || 0;
+        }
+        function focusHub(id) {
+            var eng = window.engine; if (!eng || !eng.nodes) return;
+            var n = eng.nodes.find(function (x) { return x.id === id; });
+            if (!n || !n.position) return;
+            eng.selectedNode = n;
+            var z = 1.0; eng.transform.zoom = z;
+            eng.transform.offsetX = eng.canvas.clientWidth / 2 - (n.position.x + 60) * z;
+            eng.transform.offsetY = eng.canvas.clientHeight / 2 - (n.position.y + 30) * z;
+            if (eng.updateZoomDisplay) eng.updateZoomDisplay();
+            eng.isDirty = true; if (eng.wakeUp) eng.wakeUp();
+        }
+        function update() {
+            var eng = window.engine;
+            if (!eng || !eng.nodes || !eng.nodes.length) return false;
+            var nodes = eng.nodes, edges = eng.edges || [], clusters = eng.clusters || [];
+            var set = function (id, v) { var e = document.getElementById(id); if (e) e.textContent = v; };
+            set('ov-nodes', nodes.length);
+            set('ov-edges', edges.length);
+            set('ov-clusters', clusters.length);
+            set('ov-degree', (nodes.length ? (2 * edges.length / nodes.length) : 0).toFixed(1));
+            var host = document.getElementById('ov-hubs'); if (!host) return true;
+            var hubs = nodes.slice().sort(function (a, b) { return deg(b) - deg(a); }).slice(0, 5);
+            host.innerHTML = '';
+            hubs.forEach(function (n, i) {
+                var label = clean((n.data && n.data.label) || n.label || n.id) || n.id;
+                var row = document.createElement('div');
+                row.className = 'rail-hub';
+                row.title = label + ' · ' + deg(n) + ' links';
+                row.innerHTML = '<span class="rail-hub-rank">' + (i + 1) + '</span><span class="rail-hub-name"></span><span class="rail-hub-deg">' + deg(n) + '</span>';
+                row.querySelector('.rail-hub-name').textContent = label;
+                row.addEventListener('click', function () { focusHub(n.id); });
+                host.appendChild(row);
+            });
+            return true;
+        }
+        function poll(tries) { if (update()) return; if (tries > 0) setTimeout(function () { poll(tries - 1); }, 700); }
+        window.updateRailOverview = update;
+        setTimeout(function () { poll(14); }, 800);
+        document.addEventListener('click', function (e) {
+            var t = e.target.closest && e.target.closest('.rail-tab');
+            if (t && /layers/i.test(t.textContent)) setTimeout(update, 60);
+        });
+    })();
+    </script>
 </body>
 
 </html>

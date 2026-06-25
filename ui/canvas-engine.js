@@ -6824,6 +6824,11 @@ class CanvasEngine {
         ctx.restore();
     }
 
+    // Strip emoji/pictographs from a label so canvas text stays monochrome and on-brand.
+    _cleanLabel(label) {
+        return (label || '').replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE00}-\u{FE0F}\u{200D}]/gu, '').trim();
+    }
+
     renderClusters() {
         if (!this.clusters || this.clusters.length === 0) return;
         const theme = (typeof SYNAPSE_THEME !== 'undefined') ? SYNAPSE_THEME : (window.SYNAPSE_THEME || null);
@@ -6954,7 +6959,7 @@ class CanvasEngine {
                 this.ctx.font = `bold ${14 / this.transform.zoom}px Inter, sans-serif`;
                 this.ctx.textAlign = 'left';
                 this.ctx.textBaseline = 'middle';
-                this.ctx.fillText(`[+] ${cluster.label}`, minX - padding + 10, minY - padding - headerHeight / 2);
+                this.ctx.fillText(`[+] ${this._cleanLabel(cluster.label)}`, minX - padding + 10, minY - padding - headerHeight / 2);
             } else {
                 // Expanded
                 const headerHeight = 30;
@@ -6979,7 +6984,7 @@ class CanvasEngine {
                 this.ctx.font = `bold ${14 / this.transform.zoom}px Inter, sans-serif`;
                 this.ctx.textAlign = 'left';
                 this.ctx.textBaseline = 'middle';
-                this.ctx.fillText(`[-] ${cluster.label}`, minX - padding + 10, minY - padding - headerHeight / 2);
+                this.ctx.fillText(`[-] ${this._cleanLabel(cluster.label)}`, minX - padding + 10, minY - padding - headerHeight / 2);
             }
 
             cluster._headerBounds = {
