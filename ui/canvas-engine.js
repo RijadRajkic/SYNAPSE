@@ -5997,7 +5997,10 @@ class CanvasEngine {
                 this.ctx.stroke();
             }
 
-            this.renderDebugInfo();
+            // Developer diagnostic HUD (raw zoom/offset/canvas metrics) — opt-in only.
+            // The bottom status bar already shows Nodes/Edges/Selected/Zoom for users.
+            // Set `engine.debugHUD = true` in the console to surface it.
+            if (this.debugHUD) this.renderDebugInfo();
 
         } finally {
             if (this.webglRenderer) {

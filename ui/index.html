@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="en">
 
 <head>
     <meta charset="UTF-8">
@@ -1280,7 +1280,7 @@ Please wait until harvesting completes.</p>
 
     <div id="header">
         <div class="logo">🧠 SYNAPSE <span style="font-size: 10px; opacity: 0.6; margin-left: 5px;">v0.2.18.1</span></div>
-        <div id="status-indicator" style="font-size: 12px; color: #fabd2f; font-weight: bold;"></div>
+        <div id="status-indicator" style="font-size: 12px; color: var(--warning, #fabd2f); font-weight: bold;"></div>
         <div id="project-path" style="font-size: 12px; color: var(--fg-dim);">Loading project...</div>
     </div>
 
@@ -1310,20 +1310,20 @@ Please wait until harvesting completes.</p>
         
         <!-- Logic Edit Menu -->
         <div class="dropdown">
-            <div class="menu-label" id="btn-edit-logic-label" style="color: #fb4934;">🔓 Edit Logic: OFF</div>
+            <div class="menu-label" id="btn-edit-logic-label" style="color: var(--danger, #fb4934);">🔓 Edit Logic: OFF</div>
             <div class="dropdown-content">
-                <button class="btn" id="btn-edit-logic" title="Toggle Destructive Source Editing" style="color: #fb4934; font-weight: bold;">Toggle Edit Mode</button>
+                <button class="btn" id="btn-edit-logic" title="Toggle Destructive Source Editing" style="color: var(--danger, #fb4934); font-weight: bold;">Toggle Edit Mode</button>
                 <button class="btn" id="btn-add-node" title="Add New Node">➕ Node</button>
                 <button class="btn" id="btn-connect" title="Connect Nodes (Alt+Click)">🔗 Connect</button>
-                <button class="btn" id="btn-delete" title="Delete Selected Nodes/Edges" style="color: #fb4934;">🗑️ Delete</button>
+                <button class="btn" id="btn-delete" title="Delete Selected Nodes/Edges" style="color: var(--danger, #fb4934);">🗑️ Delete</button>
             </div>
         </div>
 
         <!-- Verify (Unified Diagnostic Center) -->
         <div class="dropdown">
-            <div class="menu-label" style="color: #fabd2f;">🔍 Verify</div>
+            <div class="menu-label" style="color: var(--warning, #fabd2f);">🔍 Verify</div>
             <div class="dropdown-content">
-                <button class="btn" id="btn-test-logic" title="Run AI-Driven Semantic Analysis" style="color: #fabd2f; font-weight: bold;">🤖 Scan Architecture (AI)</button>
+                <button class="btn" id="btn-test-logic" title="Run AI-Driven Semantic Analysis" style="color: var(--warning, #fabd2f); font-weight: bold;">🤖 Scan Architecture (AI)</button>
                 <button class="btn" id="btn-virtual-debug" title="Runtime Simulation Debug" style="color: #83a598; font-weight: bold;">📡 Simulation Debug</button>
                 <div class="menu-divider"></div>
                 <div style="padding: 5px 10px; font-size: 10px; color: var(--fg-dim); text-transform: uppercase;">Simulate State</div>
@@ -1332,7 +1332,7 @@ Please wait until harvesting completes.</p>
                 <button class="btn" id="btn-sim-clear" title="Clear Debug Visuals">🧹 Clear Debug</button>
                 <div class="menu-divider"></div>
                 <button class="btn" id="btn-debug-hash" title="v0.2.28: Determinism Bootstrap" style="color: #fe8019;">💎 Det Bootstrap</button>
-                <button class="btn" id="btn-rebootstrap" title="Deep Reset: Re-scan complete project" style="color: #fb4934;">🔄 Deep Re-Scan</button>
+                <button class="btn" id="btn-rebootstrap" title="Deep Reset: Re-scan complete project" style="color: var(--danger, #fb4934);">🔄 Deep Re-Scan</button>
             </div>
         </div>
 
@@ -1502,7 +1502,7 @@ Please wait until harvesting completes.</p>
             <div class="menu-item" id="menu-group">Group Selected</div>
             <div class="menu-item" id="menu-ungroup">Ungroup</div>
             <div class="menu-divider"></div>
-            <div class="menu-item" id="menu-delete-node" style="color: #fb4934;">Delete</div>
+            <div class="menu-item" id="menu-delete-node" style="color: var(--danger, #fb4934);">Delete</div>
             <div class="menu-divider"></div>
             <div class="menu-item" id="menu-snapshot">Take Snapshot</div>
         </div>
