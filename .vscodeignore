@@ -56,4 +56,5 @@ node_modules/**
 !node_modules/vscode-languageserver-textdocument/**
 context/**
 _shots/**
+design-system/**
 

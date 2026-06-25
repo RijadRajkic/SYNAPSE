@@ -7,25 +7,72 @@
     <title>SYNAPSE - Visual Architecture Engine</title>
     <style>
         :root {
-            color-scheme: light dark;
-            --bg-dark: var(--vscode-editor-background, #1d2021);
-            --bg-panel: var(--vscode-editorWidget-background, #282828);
-            --bg-hover: var(--vscode-list-hoverBackground, #3c3836);
-            --fg-main: var(--vscode-editor-foreground, #ebdbb2);
-            --fg-dim: var(--vscode-descriptionForeground, #a89984);
-            --accent: var(--vscode-focusBorder, #b8bb26);
-            --border: var(--vscode-panel-border, #3c3836);
-            /* [Batch 2] Theme foundation — canvas + semantic tokens (reused by Batch 4) */
-            --border-strong: var(--vscode-contrastBorder, #665c54);
-            --hover: var(--vscode-toolbar-hoverBackground, #504945);
-            --canvas-bg: var(--vscode-editor-background, #1e1e1e);
-            --grid: var(--vscode-editorIndentGuide-background, #333333);
-            --danger: var(--vscode-errorForeground, #fb4934);
-            --warning: var(--vscode-editorWarning-foreground, #fabd2f);
-            --success: var(--vscode-testing-iconPassed, #b8bb26);
-            --dtr-violet: #8A2BE2;
-            --dtr-emerald: #50C878;
-            --dtr-skyblue: #87CEEB;
+            color-scheme: dark;
+
+            /* ===== Greek Noir — obsidian · marble · Aegean blue · antique gold ===== */
+            /* Surfaces (noir, cool charcoal, layered depth) */
+            --gn-bg-0: #0C0E13;   /* deepest — app + canvas backdrop */
+            --gn-bg-1: #12151C;   /* base surface — toolbar, status bar */
+            --gn-bg-2: #171B24;   /* panels, right rail */
+            --gn-bg-3: #1E232E;   /* elevated — menus, cards, inputs */
+            --gn-bg-4: #272D3A;   /* hover / active surface lift */
+            /* Lines */
+            --gn-line: #232936;   /* subtle divider */
+            --gn-line-2: #353D4D; /* stronger border */
+            /* Text (alabaster marble → stone) */
+            --gn-fg-0: #ECEAE3;   /* primary marble */
+            --gn-fg-1: #AEB4C0;   /* secondary stone */
+            --gn-fg-2: #767D8C;   /* tertiary / muted */
+            --gn-fg-3: #4D5563;   /* disabled */
+            /* Accents */
+            --gn-aegean: #5AA9DE;       /* primary — Aegean blue */
+            --gn-aegean-deep: #2E7BB0;  /* pressed / deep */
+            --gn-aegean-soft: rgba(90, 169, 222, 0.14);
+            --gn-gold: #CBA96A;         /* antique gold — premium emphasis */
+            --gn-gold-soft: rgba(203, 169, 106, 0.14);
+            /* Semantic (noir-muted, never neon) */
+            --gn-danger: #DD5E54;
+            --gn-warning: #D6A24A;
+            --gn-success: #74B58C;
+            --gn-info: #5AA9DE;
+
+            /* ===== Scales ===== */
+            --space-1: 4px;  --space-2: 8px;  --space-3: 12px;
+            --space-4: 16px; --space-5: 24px; --space-6: 32px;
+            --radius-sm: 5px; --radius-md: 8px; --radius-lg: 12px;
+            --text-xs: 11px; --text-sm: 12px; --text-base: 13px;
+            --text-md: 14px; --text-lg: 16px; --text-xl: 20px;
+            --elev-1: 0 1px 2px rgba(0, 0, 0, 0.45);
+            --elev-2: 0 6px 20px rgba(0, 0, 0, 0.50);
+            --elev-3: 0 14px 40px rgba(0, 0, 0, 0.60);
+            --dur: 160ms;
+            --ease: cubic-bezier(.2, 0, .2, 1);
+
+            /* ===== Semantic aliases (consumed across the UI) ===== */
+            --bg-dark: var(--gn-bg-0);
+            --bg-panel: var(--gn-bg-2);
+            --bg-hover: var(--gn-bg-4);
+            --fg-main: var(--gn-fg-0);
+            --fg-dim: var(--gn-fg-1);
+            --accent: var(--gn-aegean);
+            --accent-gold: var(--gn-gold);
+            --border: var(--gn-line);
+            --border-strong: var(--gn-line-2);
+            --hover: var(--gn-bg-4);
+            --canvas-bg: var(--gn-bg-0);
+            --grid: #1A1F2B;
+            --danger: var(--gn-danger);
+            --warning: var(--gn-warning);
+            --success: var(--gn-success);
+
+            /* DTR badge accents (aligned to Greek Noir) */
+            --dtr-violet: #9B8CE0;
+            --dtr-emerald: #74B58C;
+            --dtr-skyblue: #5AA9DE;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            * { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
         }
 
         body {
@@ -62,8 +109,8 @@
 
         /* Header */
         #header {
-            background: var(--bg-panel);
-            padding: 10px 20px;
+            background: var(--gn-bg-1);
+            padding: var(--space-3) var(--space-5);
             border-bottom: 1px solid var(--border);
             display: flex;
             justify-content: space-between;
@@ -71,54 +118,115 @@
         }
 
         .logo {
-            font-weight: bold;
-            font-size: 18px;
-            color: var(--accent);
+            font-weight: 600;
+            font-size: 15px;
+            letter-spacing: 0.18em;
+            text-transform: uppercase;
+            color: var(--gn-fg-0);
             display: flex;
             align-items: center;
-            gap: 8px;
+            gap: var(--space-3);
+        }
+
+        .logo .logo-mark { color: var(--gn-aegean); display: inline-flex; }
+
+        .logo .logo-ver {
+            font-size: var(--text-xs);
+            letter-spacing: 0.04em;
+            font-weight: 500;
+            color: var(--gn-fg-2);
+            text-transform: none;
         }
 
         /* Toolbar */
         #toolbar {
-            background: var(--bg-panel);
-            padding: 8px 20px;
+            background: var(--gn-bg-1);
+            padding: var(--space-2) var(--space-4);
             border-bottom: 1px solid var(--border);
             display: flex;
-            gap: 12px;
+            gap: var(--space-2);
             align-items: center;
+            min-height: 44px;
         }
 
         .btn-group {
-            display: flex;
-            border-radius: 4px;
-            overflow: hidden;
-            border: 1px solid var(--border-strong, #504945);
+            display: inline-flex;
+        }
+
+        .btn-group .btn {
+            border-radius: 0;
+            border-right-width: 0;
+        }
+
+        .btn-group .btn:first-child {
+            border-top-left-radius: var(--radius-sm);
+            border-bottom-left-radius: var(--radius-sm);
+        }
+
+        .btn-group .btn:last-child {
+            border-right-width: 1px;
+            border-top-right-radius: var(--radius-sm);
+            border-bottom-right-radius: var(--radius-sm);
         }
 
         .btn {
-            padding: 6px 14px;
-            background: var(--vscode-button-secondaryBackground, #3c3836);
-            color: var(--fg-main);
-            border: none;
-            border-right: 1px solid var(--border-strong, #504945);
+            display: inline-flex;
+            align-items: center;
+            gap: var(--space-2);
+            height: 32px;
+            padding: 0 var(--space-3);
+            background: var(--gn-bg-3);
+            color: var(--gn-fg-1);
+            border: 1px solid var(--gn-line);
+            border-radius: var(--radius-sm);
             cursor: pointer;
-            font-size: 13px;
-            transition: all 0.2s;
-        }
-
-        .btn:last-child {
-            border-right: none;
+            font-size: var(--text-base);
+            font-weight: 500;
+            line-height: 1;
+            white-space: nowrap;
+            transition: background var(--dur) var(--ease), color var(--dur) var(--ease), border-color var(--dur) var(--ease);
         }
 
         .btn:hover {
-            background: var(--hover, #504945);
+            background: var(--gn-bg-4);
+            color: var(--gn-fg-0);
+            border-color: var(--gn-line-2);
+        }
+
+        .btn:active {
+            background: var(--gn-bg-2);
+        }
+
+        .btn:focus-visible {
+            outline: 2px solid var(--gn-aegean);
+            outline-offset: 1px;
+        }
+
+        .btn:disabled,
+        .btn[disabled] {
+            opacity: 0.45;
+            cursor: not-allowed;
         }
 
         .btn.active {
-            background: var(--accent);
-            color: var(--bg-panel, #282828);
-            font-weight: bold;
+            background: var(--gn-aegean-soft);
+            color: var(--gn-aegean);
+            border-color: var(--gn-aegean);
+            font-weight: 600;
+        }
+
+        /* Primary call-to-action */
+        .btn.primary {
+            background: var(--gn-aegean);
+            color: var(--gn-bg-0);
+            border-color: var(--gn-aegean);
+            font-weight: 600;
+        }
+
+        .btn.primary:hover {
+            background: var(--gn-aegean-deep);
+            border-color: var(--gn-aegean-deep);
+            color: #fff;
         }
 
         /* [v0.2.19] Hierarchical Menu Styles */
@@ -130,15 +238,16 @@
         .dropdown-content {
             display: none;
             position: absolute;
-            background: var(--bg-panel);
-            min-width: 160px;
-            box-shadow: 0 8px 16px rgba(0,0,0,0.5);
+            background: var(--gn-bg-3);
+            min-width: 210px;
+            box-shadow: var(--elev-2);
             z-index: 1000;
-            border: 1px solid var(--border);
-            border-radius: 4px;
-            top: 100%;
+            border: 1px solid var(--gn-line-2);
+            border-radius: var(--radius-md);
+            top: calc(100% + 6px);
             left: 0;
-            margin-top: 4px;
+            padding: var(--space-1);
+            overflow: hidden;
         }
 
         /* [v0.2.20 Fix] Dropdown is now controlled by JS .open class instead of CSS :hover
@@ -149,46 +258,48 @@
 
         .dropdown-content .btn {
             width: 100%;
+            height: auto;
             text-align: left;
-            border-right: none;
-            border-bottom: 1px solid var(--border);
-            border-radius: 0;
-            padding: 10px 16px;
-        }
-
-        .dropdown-content .btn:last-child {
-            border-bottom: none;
+            justify-content: flex-start;
+            gap: var(--space-3);
+            border: none;
+            border-radius: var(--radius-sm);
+            padding: 9px var(--space-3);
+            background: transparent;
+            color: var(--gn-fg-1);
         }
 
         .dropdown-content .btn:hover {
-            background: var(--bg-hover);
-            color: var(--accent);
+            background: var(--gn-aegean-soft);
+            color: var(--gn-fg-0);
         }
 
         .menu-label {
             display: flex;
             align-items: center;
-            gap: 6px;
-            padding: 6px 12px;
+            gap: var(--space-2);
+            height: 32px;
+            padding: 0 var(--space-3);
             cursor: pointer;
-            font-size: 13px;
-            font-weight: bold;
-            color: var(--fg-main);
-            background: var(--bg-hover, #3c3836);
-            border-radius: 4px;
-            border: 1px solid var(--border-strong, #504945);
-            transition: all 0.2s;
+            font-size: var(--text-base);
+            font-weight: 500;
+            color: var(--gn-fg-1);
+            background: var(--gn-bg-3);
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--gn-line);
+            transition: background var(--dur) var(--ease), color var(--dur) var(--ease), border-color var(--dur) var(--ease);
         }
 
         .menu-label:hover {
-            background: var(--hover, #504945);
-            border-color: var(--accent);
+            background: var(--gn-bg-4);
+            color: var(--gn-fg-0);
+            border-color: var(--gn-line-2);
         }
 
         .dropdown.open .menu-label {
-            background: var(--accent);
-            color: var(--bg-panel, #282828);
-            border-color: var(--accent);
+            background: var(--gn-aegean-soft);
+            color: var(--gn-aegean);
+            border-color: var(--gn-aegean);
         }
 
         /* Main Container */
@@ -202,7 +313,7 @@
         #canvas-container {
             flex: 1;
             position: relative;
-            background: #1e1e1e;
+            background: var(--canvas-bg);
         }
 
         canvas {
@@ -1279,7 +1390,7 @@ Please wait until harvesting completes.</p>
     </div>
 
     <div id="header">
-        <div class="logo">🧠 SYNAPSE <span style="font-size: 10px; opacity: 0.6; margin-left: 5px;">v0.2.18.1</span></div>
+        <div class="logo"><span class="logo-mark"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="5.5" cy="6.5" r="2"/><circle cx="18.5" cy="9" r="2"/><circle cx="10" cy="18" r="2"/><path d="M7.4 7.2 16.7 8.6M8.6 16.3 17.4 10.5M6.3 8.4 9.2 16"/></svg></span>SYNAPSE<span class="logo-ver">v0.3.32</span></div>
         <div id="status-indicator" style="font-size: 12px; color: var(--warning, #fabd2f); font-weight: bold;"></div>
         <div id="project-path" style="font-size: 12px; color: var(--fg-dim);">Loading project...</div>
     </div>
