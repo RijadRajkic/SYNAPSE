@@ -17,7 +17,7 @@ export class EdgeCodeRefactorer {
         const ext = path.extname(fromFile).toLowerCase();
         // [v0.2.18.1] Expanded Polyglot support (C/C++, Rust)
         if (!['.ts', '.js', '.tsx', '.jsx', '.py', '.c', '.cpp', '.h', '.hpp', '.rs'].includes(ext)) {
-            return { success: false, importLine: '', message: `지원하지 않는 파일 타입입니다: ${ext}` };
+            return { success: false, importLine: '', message: `Unsupported file type: ${ext}` };
         }
 
         const absFrom = path.isAbsolute(fromFile) ? fromFile : path.join(projectRoot, fromFile);
@@ -179,7 +179,7 @@ export class EdgeCodeRefactorer {
         const ext = path.extname(fromFile).toLowerCase();
         // [v0.2.18.1] Expanded removal support
         if (!['.ts', '.js', '.tsx', '.jsx', '.py', '.c', '.cpp', '.h', '.hpp', '.rs'].includes(ext)) {
-            return { success: false, importLine: '', message: `지원하지 않는 파일 타입입니다: ${ext}` };
+            return { success: false, importLine: '', message: `Unsupported file type: ${ext}` };
         }
 
         const absFrom = path.isAbsolute(fromFile) ? fromFile : path.join(projectRoot, fromFile);
@@ -283,7 +283,7 @@ export class EdgeCodeRefactorer {
         }
 
         fs.writeFileSync(absFrom, newLines.join('\n'), 'utf8');
-        return { success: true, importLine: removedLine, message: `[v0.2.18.1] 엣지를 가수면 상태로 전환: ${removedLine}` };
+        return { success: true, importLine: removedLine, message: `[v0.2.18.1] Edge moved to dormant state: ${removedLine}` };
     }
 
     /**

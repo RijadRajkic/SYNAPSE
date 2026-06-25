@@ -543,14 +543,14 @@ class FlowRenderer {
         const theme = (typeof SYNAPSE_THEME !== 'undefined') ? SYNAPSE_THEME : (window.SYNAPSE_THEME || null);
 
         // [v0.3.22] Unified Edge Style Resolution (Delegated to Theme)
-        const edgeStyle = theme ? (theme.getEdgeStyle ? theme.getEdgeStyle(type) : { color: '#665c54', thickness: 2, dash: [] }) : { color: '#665c54', thickness: 2, dash: [] };
+        const edgeStyle = theme ? (theme.getEdgeStyle ? theme.getEdgeStyle(type) : { color: '#353D4D', thickness: 2, dash: [] }) : { color: '#353D4D', thickness: 2, dash: [] };
         
         let strokeColor = edgeStyle.color; 
         let lineWidth = isLoop ? (edgeStyle.thickness + 1) : edgeStyle.thickness;
         let dash = edgeStyle.dash || [];
 
         if (isHighlighted) {
-            strokeColor = (theme && theme.FLOW?.CONNECTION) ? theme.FLOW.CONNECTION.HIGHLIGHT : '#fabd2f';
+            strokeColor = (theme && theme.FLOW?.CONNECTION) ? theme.FLOW.CONNECTION.HIGHLIGHT : '#CBA96A';
             lineWidth += 5; 
             // 펄스 애니메이션 적용
             if (this.engine.isAnimating) {
@@ -839,7 +839,7 @@ class TreeRenderer {
             }
         }
 
-        ctx.fillStyle = theme ? theme.COLORS.HIGHLIGHT : '#fabd2f';
+        ctx.fillStyle = theme ? theme.COLORS.HIGHLIGHT : '#CBA96A';
         ctx.font = '14px Inter, sans-serif';
         
         if (item.type === 'folder') {
@@ -855,7 +855,7 @@ class TreeRenderer {
                 item: item
             };
         } else {
-            ctx.fillStyle = '#ebdbb2';
+            ctx.fillStyle = '#ECEAE3';
             ctx.fillText(`📄 ${item.name}`, x, y);
 
             item._bounds = {
@@ -934,6 +934,10 @@ class CanvasEngine {
             offsetY: 0
         };
 
+        // [pan controls] Figma-style pan mode state
+        this.isSpacePanMode = false; // toggled by pressing 'M'
+        this.spaceHeld = false;      // true while Space is held
+
         // [v0.2.20] Loop guard initialization
         this.isAnimationLoopActive = false;
         this._loopRunning = false; // [v0.2.24] Robust loop protection
@@ -998,14 +1002,14 @@ class CanvasEngine {
 
         // 클러스터 색상 팔레트 (Gruvbox palette)
         this.clusterColors = [
-            '#fabd2f', // Yellow
-            '#fe8019', // Orange
-            '#fb4934', // Red
-            '#d3869b', // Magenta
-            '#83a598', // Blue
-            '#8ec07c', // Aqua
-            '#b8bb26', // Green
-            '#ebdbb2'  // Light
+            '#CBA96A', // Yellow
+            '#C9874E', // Orange
+            '#DD5E54', // Red
+            '#C58FA8', // Magenta
+            '#5AA9DE', // Blue
+            '#74B58C', // Aqua
+            '#74B58C', // Green
+            '#ECEAE3'  // Light
         ];
         this.colorCounter = 0;
         this.debugDisableOverlay = false;
@@ -1078,11 +1082,11 @@ class CanvasEngine {
         this.tooltip = document.createElement('div');
         this.tooltip.id = 'synapse-tooltip';
         this.tooltip.style.position = 'fixed';
-        this.tooltip.style.background = '#3c3836';
-        this.tooltip.style.border = '1px solid #fabd2f';
+        this.tooltip.style.background = '#171B24';
+        this.tooltip.style.border = '1px solid #CBA96A';
         this.tooltip.style.borderRadius = '4px';
         this.tooltip.style.padding = '8px 12px';
-        this.tooltip.style.color = '#ebdbb2';
+        this.tooltip.style.color = '#ECEAE3';
         this.tooltip.style.fontSize = '12px';
         this.tooltip.style.pointerEvents = 'none';
         this.tooltip.style.display = 'none';
@@ -1098,8 +1102,8 @@ class CanvasEngine {
         this.nodeSummary.style.cssText = `
             position: fixed;
             background: rgba(40, 40, 40, 0.98);
-            border: 1px solid #fabd2f;
-            color: #ebdbb2;
+            border: 1px solid #CBA96A;
+            color: #ECEAE3;
             padding: 12px;
             border-radius: 4px;
             font-family: 'Inter', sans-serif;
@@ -1342,7 +1346,7 @@ class CanvasEngine {
             btnDetBootstrap.addEventListener('click', () => {
                 this.bootstrapMode = !this.bootstrapMode;
                 btnDetBootstrap.textContent = this.bootstrapMode ? '💎 Det Bootstrap: ON' : '💎 Det Bootstrap: OFF';
-                btnDetBootstrap.style.color = this.bootstrapMode ? '#b8bb26' : '#fe8019';
+                btnDetBootstrap.style.color = this.bootstrapMode ? '#74B58C' : '#C9874E';
                 this.isGraphDataDirty = true;
                 this.render();
             });
@@ -1452,7 +1456,7 @@ class CanvasEngine {
             this.isEditMode = !this.isEditMode;
             if (btnEditLogicLabel) {
                 btnEditLogicLabel.textContent = `🔓 Edit Logic: ${this.isEditMode ? 'ON' : 'OFF'}`;
-                btnEditLogicLabel.style.color = this.isEditMode ? '#fabd2f' : '#fb4934';
+                btnEditLogicLabel.style.color = this.isEditMode ? '#CBA96A' : '#DD5E54';
             }
             if (btnEditLogic) {
                 btnEditLogic.textContent = `Turn ${this.isEditMode ? 'OFF' : 'ON'} Edit Mode`;
@@ -1946,11 +1950,11 @@ class CanvasEngine {
         toast.style.bottom = '20px';
         toast.style.left = '50%';
         toast.style.transform = 'translateX(-50%)';
-        toast.style.background = '#282828';
-        toast.style.border = '1px solid #b8bb26';
+        toast.style.background = '#12151C';
+        toast.style.border = '1px solid #74B58C';
         toast.style.borderRadius = '8px';
         toast.style.padding = '12px 24px';
-        toast.style.color = '#ebdbb2';
+        toast.style.color = '#ECEAE3';
         toast.style.zIndex = '10002';
         toast.style.boxShadow = '0 8px 32px rgba(0,0,0,0.8)';
         toast.style.display = 'flex';
@@ -1965,12 +1969,12 @@ class CanvasEngine {
 
         const content = document.createElement('div');
         const mainText = document.createElement('strong');
-        mainText.textContent = '설계 승격 완료: Base Logic 통합';
+        mainText.textContent = 'Design promotion complete: integrated into Base Logic';
         mainText.style.display = 'block';
-        mainText.style.color = '#b8bb26';
+        mainText.style.color = '#74B58C';
 
         const subText = document.createElement('span');
-        subText.textContent = labels.length === 1 ? `[${labels[0]}] 노드가 실체화되었습니다.` : `[${labels[0]}] 외 ${labels.length - 1}개 노드가 실체화되었습니다.`;
+        subText.textContent = labels.length === 1 ? `[${labels[0]}] node has been materialized.` : `[${labels[0]}] and ${labels.length - 1} more nodes have been materialized.`;
         subText.style.fontSize = '12px';
         subText.style.opacity = '0.8';
 
@@ -2141,8 +2145,8 @@ class CanvasEngine {
             const isConnected = isServerAdmin || connectedIds.has(clientId);
             if (!isConnected) continue;
             const displayName = entry.username || (clientId.length > 20 ? clientId.slice(0, 17) + '...' : clientId);
-            const dotColor = '#8ec07c';
-            const dotTitle = '접속 중';
+            const dotColor = '#74B58C';
+            const dotTitle = 'Connected';
             const row = document.createElement('div');
             row.className = 'layer-toggle-row';
             row.style.cssText = 'display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;';
@@ -2153,7 +2157,7 @@ class CanvasEngine {
             dot.title = dotTitle;
             left.appendChild(dot);
             const nameEl = document.createElement('span');
-            nameEl.style.cssText = 'font-size: 13px; color: #83a598; font-weight: 600;';
+            nameEl.style.cssText = 'font-size: 13px; color: #5AA9DE; font-weight: 600;';
             nameEl.textContent = ' ' + displayName;
             left.appendChild(nameEl);
             row.appendChild(left);
@@ -2173,10 +2177,10 @@ class CanvasEngine {
 
     _formatTimeAgo(timestamp, now) {
         const diff = now - timestamp;
-        if (diff < 60000) return '방금';
-        if (diff < 3600000) return Math.floor(diff / 60000) + '분 전';
-        if (diff < 86400000) return Math.floor(diff / 3600000) + '시간 전';
-        return Math.floor(diff / 86400000) + '일 전';
+        if (diff < 60000) return 'just now';
+        if (diff < 3600000) return Math.floor(diff / 60000) + ' min ago';
+        if (diff < 86400000) return Math.floor(diff / 3600000) + ' hr ago';
+        return Math.floor(diff / 86400000) + ' days ago';
     }
 
     setupEventListeners() {
@@ -2191,7 +2195,7 @@ class CanvasEngine {
         document.addEventListener('dragover', (e) => {
             e.preventDefault();
             e.stopPropagation();
-            this.canvas.style.boxShadow = 'inset 0 0 50px #fabd2f'; // Stronger visual feedback
+            this.canvas.style.boxShadow = 'inset 0 0 50px #CBA96A'; // Stronger visual feedback
         });
 
         document.addEventListener('dragleave', (e) => {
@@ -2286,6 +2290,15 @@ class CanvasEngine {
             this.dragStart = { x: e.offsetX, y: e.offsetY };
             this.dragStartAbsolute = { x: e.offsetX, y: e.offsetY }; // [v0.2.20 Fix] Added for jitter tracking
 
+            // [pan] Middle-mouse drag, or Space-hold / M-toggle pan mode: pan the canvas
+            // regardless of what's under the cursor (Figma-style). Reuses the isPanning path.
+            if (e.button === 1 || this.spaceHeld || this.isSpacePanMode) {
+                e.preventDefault();
+                this.isPanning = true;
+                this.canvas.style.cursor = 'grabbing';
+                return;
+            }
+
             // 1.1 [v0.3.09_fix] Priority 1: Interactive Badges (Confirm/Delete)
             // Checked before nodes/clusters to prevent interception when badges are close/overlap.
             if (this._confirmBadgeHits) {
@@ -2294,7 +2307,7 @@ class CanvasEngine {
                     const dist = Math.sqrt((wx - hit.x) ** 2 + (wy - hit.y) ** 2);
                     if (dist <= hit.r * 2.5) {
                         if (!this.isEditMode) {
-                            if (typeof vscode !== 'undefined') vscode.postMessage({ command: 'showWarning', message: 'Edit Logic 모드가 꺼져 있습니다.' });
+                            if (typeof vscode !== 'undefined') vscode.postMessage({ command: 'showWarning', message: 'Edit Logic mode is off.' });
                             return;
                         }
                         if (hit.isPending && typeof vscode !== 'undefined') {
@@ -2681,6 +2694,22 @@ class CanvasEngine {
                 return;
             }
 
+            // [pan controls] Space = hold-to-pan (Figma); M = toggle persistent pan mode
+            if (e.code === 'Space') {
+                if (!this.spaceHeld) {
+                    this.spaceHeld = true;
+                    this.canvas.style.cursor = 'grab';
+                }
+                e.preventDefault();
+                return;
+            }
+            if (e.key === 'm' || e.key === 'M') {
+                this.isSpacePanMode = !this.isSpacePanMode;
+                this.canvas.style.cursor = this.isSpacePanMode ? 'grab' : 'default';
+                e.preventDefault();
+                return;
+            }
+
             if (e.key === 'Delete' || e.key === 'Backspace') {
                 console.log(`[SYNAPSE-FRONT] Keydown detected: ${e.key}. Selected nodes: ${this.selectedNodes.size}`);
                 if (this.selectedEdge) {
@@ -2723,6 +2752,19 @@ class CanvasEngine {
                 this.render();
             }
         });
+
+        // [pan controls] release Space-hold pan
+        document.addEventListener('keyup', (e) => {
+            if (e.code === 'Space') {
+                this.spaceHeld = false;
+                if (!this.isSpacePanMode && !this.isPanning) {
+                    this.canvas.style.cursor = 'default';
+                }
+            }
+        });
+
+        // [pan controls] block middle-click browser autoscroll
+        this.canvas.addEventListener('auxclick', (e) => { if (e.button === 1) e.preventDefault(); });
 
         // 컨텍스트 메뉴 제어
         this.canvas.addEventListener('contextmenu', (e) => {
@@ -3236,7 +3278,7 @@ class CanvasEngine {
     validateEdge(edge, sourceNode, targetNode) {
         const theme = (typeof SYNAPSE_THEME !== 'undefined') ? SYNAPSE_THEME : null;
         if (!sourceNode || !targetNode) {
-            return { valid: true, color: edge.visual?.color || (theme ? theme.EDGES.DEPENDENCY.color : '#83a598'), reason: 'Unknown nodes' };
+            return { valid: true, color: edge.visual?.color || (theme ? theme.EDGES.DEPENDENCY.color : '#5AA9DE'), reason: 'Unknown nodes' };
         }
 
         // 파일 확장자 추출
@@ -3255,7 +3297,7 @@ class CanvasEngine {
         if (edgeType === 'call' && (targetExt === 'sql' || targetExt === 'json')) {
             return {
                 valid: false,
-                color: '#fb4934', // 빨간색 (에러)
+                color: '#DD5E54', // 빨간색 (에러)
                 reason: `Cannot call ${targetExt.toUpperCase()} file`
             };
         }
@@ -3270,7 +3312,7 @@ class CanvasEngine {
             if (edgeType === 'dependency' || edgeType === 'call') {
                 return {
                     valid: true,
-                    color: '#fabd2f', // 노란색 (경고)
+                    color: '#CBA96A', // 노란색 (경고)
                     reason: `Unusual: Schema file referencing code`
                 };
             }
@@ -3282,7 +3324,7 @@ class CanvasEngine {
             if (codeExtensions.includes(sourceExt) && schemaExtensions.includes(targetExt)) {
                 return {
                     valid: true,
-                    color: '#fabd2f', // 노란색 (경고)
+                    color: '#CBA96A', // 노란색 (경고)
                     reason: `Unusual data flow: Code → Schema`
                 };
             }
@@ -3293,7 +3335,7 @@ class CanvasEngine {
         if (circularCheck) {
             return {
                 valid: false,
-                color: '#fb4934',
+                color: '#DD5E54',
                 reason: 'Circular dependency detected'
             };
         }
@@ -3303,7 +3345,7 @@ class CanvasEngine {
         if (edge.validation) {
             return {
                 valid: edge.validation.valid,
-                color: edge.validation.valid ? (edge.validation.confidence > 0.9 ? (edge.visual?.color || '#83a598') : '#fabd2f') : '#fb4934',
+                color: edge.validation.valid ? (edge.validation.confidence > 0.9 ? (edge.visual?.color || '#5AA9DE') : '#CBA96A') : '#DD5E54',
                 reason: edge.validation.reason,
                 isAi: true
             };
@@ -3312,7 +3354,7 @@ class CanvasEngine {
         // 기본값: 정상
         return {
             valid: true,
-            color: edge.visual?.color || '#83a598',
+            color: edge.visual?.color || '#5AA9DE',
             reason: 'Valid relationship'
         };
     }
@@ -3366,21 +3408,21 @@ class CanvasEngine {
         menu.style.position = 'fixed';
         menu.style.left = `${x}px`;
         menu.style.top = `${y}px`;
-        menu.style.background = '#3c3836';
-        menu.style.border = '2px solid #fabd2f';
+        menu.style.background = '#171B24';
+        menu.style.border = '2px solid #CBA96A';
         menu.style.borderRadius = '8px';
         menu.style.padding = '8px';
         menu.style.zIndex = '10000';
         menu.style.fontFamily = 'Inter, sans-serif';
         menu.style.fontSize = '12px';
-        menu.style.color = '#ebdbb2';
+        menu.style.color = '#ECEAE3';
         menu.style.boxShadow = '0 4px 12px rgba(0,0,0,0.5)';
 
         const theme = (typeof SYNAPSE_THEME !== 'undefined') ? SYNAPSE_THEME : null;
         const options = [
-            { label: `${theme ? theme.EDGES.DEPENDENCY.icon : '🔗'} Dependency`, type: 'dependency', color: theme ? theme.EDGES.DEPENDENCY.color : '#83a598' },
-            { label: `${theme ? theme.EDGES.DATA_FLOW.icon : '📊'} Data Flow`, type: 'data_flow', color: theme ? theme.EDGES.DATA_FLOW.color : '#fabd2f' },
-            { label: `${theme ? theme.EDGES.REFERENCE.icon : '📝'} Reference`, type: 'reference', color: theme ? theme.EDGES.REFERENCE.color : '#b8bb26' },
+            { label: `${theme ? theme.EDGES.DEPENDENCY.icon : '🔗'} Dependency`, type: 'dependency', color: theme ? theme.EDGES.DEPENDENCY.color : '#5AA9DE' },
+            { label: `${theme ? theme.EDGES.DATA_FLOW.icon : '📊'} Data Flow`, type: 'data_flow', color: theme ? theme.EDGES.DATA_FLOW.color : '#CBA96A' },
+            { label: `${theme ? theme.EDGES.REFERENCE.icon : '📝'} Reference`, type: 'reference', color: theme ? theme.EDGES.REFERENCE.color : '#74B58C' },
         ];
 
         options.forEach(t => {
@@ -3404,11 +3446,11 @@ class CanvasEngine {
         cancel.textContent = '❌ Cancel';
         cancel.style.padding = '6px 12px';
         cancel.style.cursor = 'pointer';
-        cancel.style.borderTop = '1px solid #665c54';
+        cancel.style.borderTop = '1px solid #353D4D';
         cancel.style.marginTop = '4px';
         cancel.style.paddingTop = '8px';
         cancel.style.borderRadius = '4px';
-        cancel.onmouseenter = () => cancel.style.background = '#504945';
+        cancel.onmouseenter = () => cancel.style.background = '#272D3A';
         cancel.onmouseleave = () => cancel.style.background = 'transparent';
         cancel.onclick = () => menu.remove();
         menu.appendChild(cancel);
@@ -3442,14 +3484,14 @@ class CanvasEngine {
         menu.style.position = 'fixed';
         menu.style.left = `${x}px`;
         menu.style.top = `${y}px`;
-        menu.style.background = '#3c3836';
-        menu.style.border = '2px solid #fabd2f';
+        menu.style.background = '#171B24';
+        menu.style.border = '2px solid #CBA96A';
         menu.style.borderRadius = '8px';
         menu.style.padding = '8px';
         menu.style.zIndex = '10000';
         menu.style.fontFamily = 'Inter, sans-serif';
         menu.style.fontSize = '12px';
-        menu.style.color = '#ebdbb2';
+        menu.style.color = '#ECEAE3';
         menu.style.boxShadow = '0 4px 12px rgba(0,0,0,0.5)';
 
         // [v0.3.09_fix] Only show edit options if Edit Logic is ON
@@ -3461,10 +3503,10 @@ class CanvasEngine {
                 confirmOption.style.padding = '6px 12px';
                 confirmOption.style.cursor = 'pointer';
                 confirmOption.style.borderRadius = '4px';
-                confirmOption.style.color = '#fabd2f';
+                confirmOption.style.color = '#CBA96A';
                 confirmOption.style.fontWeight = 'bold';
                 confirmOption.style.transition = 'background 0.2s';
-                confirmOption.onmouseenter = () => confirmOption.style.background = '#504945';
+                confirmOption.onmouseenter = () => confirmOption.style.background = '#272D3A';
                 confirmOption.onmouseleave = () => confirmOption.style.background = 'transparent';
                 confirmOption.onclick = () => {
                     menu.remove();
@@ -3487,7 +3529,7 @@ class CanvasEngine {
             changeType.style.cursor = 'pointer';
             changeType.style.borderRadius = '4px';
             changeType.style.transition = 'background 0.2s';
-            changeType.onmouseenter = () => changeType.style.background = '#504945';
+            changeType.onmouseenter = () => changeType.style.background = '#272D3A';
             changeType.onmouseleave = () => changeType.style.background = 'transparent';
             changeType.onclick = () => {
                 menu.remove();
@@ -3501,11 +3543,11 @@ class CanvasEngine {
             deleteOption.style.padding = '6px 12px';
             deleteOption.style.cursor = 'pointer';
             deleteOption.style.borderRadius = '4px';
-            deleteOption.style.borderTop = '1px solid #665c54';
+            deleteOption.style.borderTop = '1px solid #353D4D';
             deleteOption.style.marginTop = '4px';
             deleteOption.style.paddingTop = '8px';
             deleteOption.style.transition = 'background 0.2s';
-            deleteOption.onmouseenter = () => deleteOption.style.background = '#504945';
+            deleteOption.onmouseenter = () => deleteOption.style.background = '#272D3A';
             deleteOption.onmouseleave = () => deleteOption.style.background = 'transparent';
             deleteOption.onclick = () => {
                 menu.remove();
@@ -3517,7 +3559,7 @@ class CanvasEngine {
             const notAllowed = document.createElement('div');
             notAllowed.textContent = '🔒 Edit Logic: OFF';
             notAllowed.style.padding = '6px 12px';
-            notAllowed.style.color = '#a89984';
+            notAllowed.style.color = '#AEB4C0';
             notAllowed.style.cursor = 'not-allowed';
             menu.appendChild(notAllowed);
         }
@@ -3551,21 +3593,21 @@ class CanvasEngine {
         menu.style.position = 'fixed';
         menu.style.left = `${x}px`;
         menu.style.top = `${y}px`;
-        menu.style.background = '#3c3836';
-        menu.style.border = '2px solid #fabd2f';
+        menu.style.background = '#171B24';
+        menu.style.border = '2px solid #CBA96A';
         menu.style.borderRadius = '8px';
         menu.style.padding = '8px';
         menu.style.zIndex = '10000';
         menu.style.fontFamily = 'Inter, sans-serif';
         menu.style.fontSize = '12px';
-        menu.style.color = '#ebdbb2';
+        menu.style.color = '#ECEAE3';
         menu.style.boxShadow = '0 4px 12px rgba(0,0,0,0.5)';
 
         const theme = (typeof SYNAPSE_THEME !== 'undefined') ? SYNAPSE_THEME : null;
         const options = [
-            { label: `${theme ? theme.EDGES.DEPENDENCY.icon : '🔗'} Dependency`, type: 'dependency', color: theme ? theme.EDGES.DEPENDENCY.color : '#83a598' },
-            { label: `${theme ? theme.EDGES.DATA_FLOW.icon : '📊'} Data Flow`, type: 'data_flow', color: theme ? theme.EDGES.DATA_FLOW.color : '#fabd2f' },
-            { label: `${theme ? theme.EDGES.REFERENCE.icon : '📝'} Reference`, type: 'reference', color: theme ? theme.EDGES.REFERENCE.color : '#b8bb26' },
+            { label: `${theme ? theme.EDGES.DEPENDENCY.icon : '🔗'} Dependency`, type: 'dependency', color: theme ? theme.EDGES.DEPENDENCY.color : '#5AA9DE' },
+            { label: `${theme ? theme.EDGES.DATA_FLOW.icon : '📊'} Data Flow`, type: 'data_flow', color: theme ? theme.EDGES.DATA_FLOW.color : '#CBA96A' },
+            { label: `${theme ? theme.EDGES.REFERENCE.icon : '📝'} Reference`, type: 'reference', color: theme ? theme.EDGES.REFERENCE.color : '#74B58C' },
         ];
 
         options.forEach(t => {
@@ -3576,14 +3618,14 @@ class CanvasEngine {
 
             // 현재 타입 강조
             if (this.selectedEdge && this.selectedEdge.type === t.type) {
-                item.style.background = '#504945';
+                item.style.background = '#272D3A';
                 item.textContent += ' ✓';
             }
 
-            item.onmouseenter = () => item.style.background = '#504945';
+            item.onmouseenter = () => item.style.background = '#272D3A';
             item.onmouseleave = () => {
                 if (this.selectedEdge && this.selectedEdge.type === t.type) {
-                    item.style.background = '#504945';
+                    item.style.background = '#272D3A';
                 } else {
                     item.style.background = 'transparent';
                 }
@@ -3600,11 +3642,11 @@ class CanvasEngine {
         cancel.textContent = '❌ Cancel';
         cancel.style.padding = '6px 12px';
         cancel.style.cursor = 'pointer';
-        cancel.style.borderTop = '1px solid #665c54';
+        cancel.style.borderTop = '1px solid #353D4D';
         cancel.style.marginTop = '4px';
         cancel.style.paddingTop = '8px';
         cancel.style.borderRadius = '4px';
-        cancel.onmouseenter = () => cancel.style.background = '#504945';
+        cancel.onmouseenter = () => cancel.style.background = '#272D3A';
         cancel.onmouseleave = () => cancel.style.background = 'transparent';
         cancel.onclick = () => menu.remove();
         menu.appendChild(cancel);
@@ -3658,9 +3700,9 @@ class CanvasEngine {
         if ((_fromNode && _fromNode.type === 'documentation') || (_toNode && _toNode.type === 'documentation')) {
             console.warn('[SYNAPSE] Documentation nodes cannot have logical edges.');
             if (typeof vscode !== 'undefined') {
-                vscode.postMessage({ command: 'showWarning', message: '문서 노드에는 엣지를 연결할 수 없습니다.' });
+                vscode.postMessage({ command: 'showWarning', message: 'Cannot connect edges to document nodes.' });
             } else {
-                alert('문서 노드에는 엣지를 연결할 수 없습니다.');
+                alert('Cannot connect edges to document nodes.');
             }
             this.edgeSource = null;
             this.edgeTarget = null;
@@ -3914,7 +3956,7 @@ class CanvasEngine {
     showTooltip(x, y, content) {
         if (!this.tooltip || !this.tooltip.style) return;
         this.tooltip.innerHTML = `
-            <div style="font-weight: bold; color: #fabd2f; margin-bottom: 4px;">🤖 AI Architectural Reasoning</div>
+            <div style="font-weight: bold; color: #CBA96A; margin-bottom: 4px;">🤖 AI Architectural Reasoning</div>
             <div style="line-height: 1.4;">${content}</div>
         `;
         this.tooltip.style.display = 'block';
@@ -3983,7 +4025,7 @@ class CanvasEngine {
                 // [v0.3.22.12] Bind identity sample immediately
                 if (!srcStats.representatives[tgtGroup]) srcStats.representatives[tgtGroup] = [];
                 if (srcStats.representatives[tgtGroup].length < 5) {
-                    const icon = this.getTheme()?.getNodeIcon(tgtNode.type, tgtNode.data?.file || '') || '📄';
+                    const icon = this.getTheme()?.getNodeIcon(tgtNode.type, tgtNode.data?.file || '') || '▢';
                     const name = tgtNode.data?.label || (tgtNode.id.includes('/') ? tgtNode.id.split('/').pop() : tgtNode.id);
                     const label = `${icon} ${name}`;
                     if (!srcStats.representatives[tgtGroup].includes(label)) srcStats.representatives[tgtGroup].push(label);
@@ -4000,7 +4042,7 @@ class CanvasEngine {
                 // [v0.3.22.12] Bind identity sample immediately
                 if (!tgtStats.representatives[srcGroup]) tgtStats.representatives[srcGroup] = [];
                 if (tgtStats.representatives[srcGroup].length < 5) {
-                    const icon = this.getTheme()?.getNodeIcon(srcNode.type, srcNode.data?.file || '') || '📄';
+                    const icon = this.getTheme()?.getNodeIcon(srcNode.type, srcNode.data?.file || '') || '▢';
                     const name = srcNode.data?.label || (srcNode.id.includes('/') ? srcNode.id.split('/').pop() : srcNode.id);
                     const label = `${icon} ${name}`;
                     if (!tgtStats.representatives[srcGroup].includes(label)) tgtStats.representatives[srcGroup].push(label);
@@ -4169,11 +4211,11 @@ class CanvasEngine {
         for (const hs of this.hotspots) {
             // Use anchor's role color for identity
             const anchor = this.nodeMap.get(hs.coreId);
-            const baseColor = anchor?.visual?.color || '#fabd2f';
+            const baseColor = anchor?.visual?.color || '#CBA96A';
             
             // 1. Soft Fill (Area)
             // [v0.3.20] Standard fallback for invalid color strings
-            const safeColor = (typeof baseColor === 'string') ? baseColor : '#fabd2f';
+            const safeColor = (typeof baseColor === 'string') ? baseColor : '#CBA96A';
             this.ctx.fillStyle = safeColor.includes('rgba') ? safeColor.replace(/, [0-9.]+\)$/, ', 0.05)') : safeColor + '0d'; 
             
             if (safeColor.startsWith('#')) {
@@ -4362,7 +4404,7 @@ class CanvasEngine {
 
             // Rule 1: Multi-Domain (진짜 분산된 경우만 제안)
             if (groups.length >= 3 && maxRatio < 0.6) {
-                hints.push(`!! 다중 도메인 분산 소통 (${groups.length}개 그룹). 책임 분리 검토 권장.`);
+                hints.push(`!! Dispersed communication across ${groups.length} domains. Consider separating responsibilities.`);
             }
 
             // Rule 2: Concentration (강도 세분화)
@@ -4370,33 +4412,33 @@ class CanvasEngine {
                 const ratioVal = getRatioText(maxVal);
                 const dominant = groups[values.indexOf(maxVal)];
                 if (maxRatio >= CONCENTRATION_STRONG) {
-                    hints.push(`!! ${dominant} 레이어 집중 결합 (${ratioVal}%). 강력한 종속성 형성.`);
+                    hints.push(`!! Strongly coupled with ${dominant} layer (${ratioVal}%). High dependency formed.`);
                 } else if (maxRatio >= CONCENTRATION_MODERATE) {
-                    hints.push(`! ${dominant} 레이어 중심 결합 (${ratioVal}%).`);
+                    hints.push(`! Centered coupling with ${dominant} layer (${ratioVal}%).`);
                 }
 
                 const otherCount = total - maxVal;
                 if (otherCount > 0 && maxRatio >= CONCENTRATION_MODERATE) {
                     const otherRatio = getRatioText(otherCount);
-                    hints.push(`- 일부 타 레이어 연결 존재 (${otherCount}/total, ${otherRatio}%).`);
+                    hints.push(`- Some cross-layer connections exist (${otherCount}/total, ${otherRatio}%).`);
                 }
             }
 
             // Rule 3: High Outbound
             if (total > 0 && outRatioVal >= FAN_RATIO) {
                 const ratio = getRatioText(out);
-                hints.push(`! 높은 출력 비율 (${ratio}%).`);
+                hints.push(`! High outbound ratio (${ratio}%).`);
             }
 
             // Rule 4: High Inbound
             if (total > 0 && inRatioVal >= FAN_RATIO) {
                 const ratio = getRatioText(inCount);
-                hints.push(`! 높은 입력 비율 (${ratio}%). 시스템 핫스팟 가능성.`);
+                hints.push(`! High inbound ratio (${ratio}%). Potential system hotspot.`);
             }
 
             // Rule 5: Super Node
             if (connectedNodes >= SUPER_NODE_LIMIT) {
-                hints.push(`!!! 슈퍼 노드 감지 (${connectedNodes}/30). 로직 분해 권장.`);
+                hints.push(`!!! Super node detected (${connectedNodes}/30). Decomposition recommended.`);
             }
         }
 
@@ -4518,7 +4560,7 @@ class CanvasEngine {
             'Controller (fan-in)':   '#4CAF50',
             'Hub (high connectivity)': '#2196F3',
             'Leaf node':         '#9E9E9E',
-            'Standard component': '#ebdbb2'
+            'Standard component': '#ECEAE3'
         };
 
         const stars = '★'.repeat(priority) + '☆'.repeat(4 - priority);
@@ -4528,10 +4570,10 @@ class CanvasEngine {
         const isDetailView = (this.transform?.zoom || 1.0) > 0.4;
 
         const distHtml = (distributionEntries.length > 0 && isDetailView) ? `
-            <div style="margin-top: 10px; border-top: 1px solid #504945; padding-top: 6px;">
-                <div style="font-size: 10px; color: #928374; text-transform: uppercase; margin-bottom: 4px; display: flex; justify-content: space-between;">
+            <div style="margin-top: 10px; border-top: 1px solid #272D3A; padding-top: 6px;">
+                <div style="font-size: 10px; color: #767D8C; text-transform: uppercase; margin-bottom: 4px; display: flex; justify-content: space-between;">
                     <span>Top Connections:</span>
-                    ${window.engine?.isBatchValidating ? '<span style="color: #fe8019; font-style: italic; font-size: 9px;">📡 Validating...</span>' : ''}
+                    ${window.engine?.isBatchValidating ? '<span style="color: #C9874E; font-style: italic; font-size: 9px;">📡 Validating...</span>' : ''}
                 </div>
                 ${distributionEntries.map(([group, count]) => {
                     // [v0.3.22.12] SSoT: Prioritize pre-calculated representatives from Stats
@@ -4552,9 +4594,9 @@ class CanvasEngine {
                     return `
                         <div style="margin-bottom: 5px;">
                             <div style="display: flex; justify-content: space-between; font-size: 11px;">
-                                <span style="color: #8ec07c; font-weight: bold;">${group} (${count})</span>
+                                <span style="color: #74B58C; font-weight: bold;">${group} (${count})</span>
                             </div>
-                            <div style="color: #ebdbb2; font-size: 10px; padding-left: 6px; opacity: 0.8; line-height: 1.3;">
+                            <div style="color: #ECEAE3; font-size: 10px; padding-left: 6px; opacity: 0.8; line-height: 1.3;">
                                 └ ${topNodes}${more}
                             </div>
                         </div>
@@ -4562,26 +4604,26 @@ class CanvasEngine {
                 }).join('')}
             </div>
 
-            <div style="margin-top: 8px; border-top: 1px solid #504945; padding-top: 6px; display: flex; justify-content: space-between; align-items: center;">
+            <div style="margin-top: 8px; border-top: 1px solid #272D3A; padding-top: 6px; display: flex; justify-content: space-between; align-items: center;">
                 <div>
-                    <div style="font-size: 10px; color: #928374; text-transform: uppercase; margin-bottom: 2px;">Role:</div>
+                    <div style="font-size: 10px; color: #767D8C; text-transform: uppercase; margin-bottom: 2px;">Role:</div>
                     ${roles.map(role => `
-                        <div style="font-size: 11px; color: ${ROLE_COLOR[role] || '#b8bb26'}; font-weight: bold;">${role}</div>
-                    `).join('') || '<div style="font-size: 11px; color: #928374;">-</div>'}
+                        <div style="font-size: 11px; color: ${ROLE_COLOR[role] || '#74B58C'}; font-weight: bold;">${role}</div>
+                    `).join('') || '<div style="font-size: 11px; color: #767D8C;">-</div>'}
                 </div>
                 <div style="text-align: right;">
-                    <div style="font-size: 10px; color: #928374; text-transform: uppercase; margin-bottom: 2px;">Priority:</div>
-                    <div style="font-size: 12px; color: #fabd2f; letter-spacing: 1px;">${stars}</div>
+                    <div style="font-size: 10px; color: #767D8C; text-transform: uppercase; margin-bottom: 2px;">Priority:</div>
+                    <div style="font-size: 12px; color: #CBA96A; letter-spacing: 1px;">${stars}</div>
                 </div>
             </div>
 
             ${hints.length > 0 ? `
-            <div style="margin-top: 8px; border-top: 1px solid #504945; padding-top: 6px;">
-                <div style="font-size: 10px; color: #928374; text-transform: uppercase; margin-bottom: 4px;">Architectural Hints:</div>
+            <div style="margin-top: 8px; border-top: 1px solid #272D3A; padding-top: 6px;">
+                <div style="font-size: 10px; color: #767D8C; text-transform: uppercase; margin-bottom: 4px;">Architectural Hints:</div>
                 ${hints.map(hint => {
-                    let color = '#d3869b'; 
-                    if (hint.startsWith('!!!')) color = '#fb4934'; 
-                    else if (hint.startsWith('!!')) color = '#fe8019'; 
+                    let color = '#C58FA8'; 
+                    if (hint.startsWith('!!!')) color = '#DD5E54'; 
+                    else if (hint.startsWith('!!')) color = '#C9874E'; 
                     return `<div style="font-size: 11px; color: ${color}; line-height: 1.4; margin-bottom: 2px;">${hint}</div>`;
                 }).join('')}
             </div>
@@ -4590,17 +4632,17 @@ class CanvasEngine {
 
 
         this.nodeSummary.innerHTML = `
-            <div style="color: #fabd2f; font-weight: bold; border-bottom: 1px solid #fabd2f; margin-bottom: 8px; padding-bottom: 4px; font-size: 13px;">${nodeName}</div>
+            <div style="color: #CBA96A; font-weight: bold; border-bottom: 1px solid #CBA96A; margin-bottom: 8px; padding-bottom: 4px; font-size: 13px;">${nodeName}</div>
             <div style="display: flex; gap: 15px; font-size: 11px; margin-bottom: 2px;">
-                <div style="color: #b8bb26;">Conn: <span style="color: #ebdbb2;">${stats.connectedNodes}</span></div>
-                <div style="color: #83a598;">In: <span style="color: #ebdbb2;">${stats.in}</span></div>
-                <div style="color: #fe8019;">Out: <span style="color: #ebdbb2;">${stats.out}</span></div>
+                <div style="color: #74B58C;">Conn: <span style="color: #ECEAE3;">${stats.connectedNodes}</span></div>
+                <div style="color: #5AA9DE;">In: <span style="color: #ECEAE3;">${stats.in}</span></div>
+                <div style="color: #C9874E;">Out: <span style="color: #ECEAE3;">${stats.out}</span></div>
             </div>
             ${distHtml}
             ${edgeReason ? `
-            <div style="margin-top: 8px; border-top: 1px dashed #fabd2f; padding-top: 6px;">
-                <div style="font-size: 10px; color: #fabd2f; text-transform: uppercase; margin-bottom: 4px;">[Edge] Validation:</div>
-                <div style="font-size: 11px; color: #ebdbb2; line-height: 1.4; white-space: pre-wrap;">${edgeReason}</div>
+            <div style="margin-top: 8px; border-top: 1px dashed #CBA96A; padding-top: 6px;">
+                <div style="font-size: 10px; color: #CBA96A; text-transform: uppercase; margin-bottom: 4px;">[Edge] Validation:</div>
+                <div style="font-size: 11px; color: #ECEAE3; line-height: 1.4; white-space: pre-wrap;">${edgeReason}</div>
             </div>
             ` : ''}
         `;
@@ -4659,8 +4701,8 @@ class CanvasEngine {
         };
 
         // UI placement for System Clusters. We'll put them firmly on the left bottom side.
-        createSysCluster('sys_cluster_reserved', '🕒 Reserved Cluster', -1500, 1000, '#fabd2f'); // Yellow-ish
-        createSysCluster('sys_cluster_buffer', '🛡️ Buffer Cluster', -1100, 1000, '#83a598'); // Blue-ish
+        createSysCluster('sys_cluster_reserved', '🕒 Reserved Cluster', -1500, 1000, '#CBA96A'); // Yellow-ish
+        createSysCluster('sys_cluster_buffer', '🛡️ Buffer Cluster', -1100, 1000, '#5AA9DE'); // Blue-ish
     }
 
     // [v0.2.26] 🚀 Deterministic Fingerprinting (Precision: 2 decimal places)
@@ -5253,9 +5295,8 @@ class CanvasEngine {
         const width = maxX - minX;
         const height = maxY - minY;
 
-        // 캔버스에 맞게 줌 조정
-        // Padding 100px
-        const padding = 100;
+        // Fit the graph into the visible canvas with a comfortable margin.
+        const padding = 64;
         const availableWidth = this.canvas.clientWidth - padding;
         const availableHeight = this.canvas.clientHeight - padding;
 
@@ -5630,7 +5671,7 @@ class CanvasEngine {
         ctx.clearRect(0, 0, canvas.width, canvas.height);
 
         if (!this.webglEnabled) {
-            ctx.fillStyle = '#1e1e1e';
+            ctx.fillStyle = this._cssVar('--canvas-bg', '#1e1e1e');
             ctx.fillRect(0, 0, canvas.width, canvas.height);
         }
 
@@ -5649,7 +5690,7 @@ class CanvasEngine {
             if (fpsEl) {
                 const suffix = (this.webglEnabled && this.currentMode === 'graph') ? ' (3D)' : '';
                 fpsEl.textContent = fps + suffix;
-                fpsEl.style.color = fps >= 50 ? '#b8bb26' : fps >= 30 ? '#fabd2f' : '#fb4934';
+                fpsEl.style.color = fps >= 50 ? '#74B58C' : fps >= 30 ? '#CBA96A' : '#DD5E54';
             }
         }
 
@@ -5677,7 +5718,7 @@ class CanvasEngine {
 
                 // [New] Render Flow Type Indicator
                 const type = this.flowData.type === 'internal' ? '🔍 INTERNAL LOGIC' : '🌐 GLOBAL ARCHITECTURE';
-                const color = this.flowData.type === 'internal' ? '#b8bb26' : '#83a598';
+                const color = this.flowData.type === 'internal' ? '#74B58C' : '#5AA9DE';
                 this.ctx.fillStyle = color;
                 this.ctx.font = 'bold 16px Inter, sans-serif';
                 this.ctx.fillText(`MODE: ${type}`, 20, 40);
@@ -5907,7 +5948,7 @@ class CanvasEngine {
                     this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0); // Revert to Screen space (scaled by DPR)
 
                     this.ctx.fillStyle = 'rgba(69, 133, 136, 0.25)';
-                    this.ctx.strokeStyle = '#458588';
+                    this.ctx.strokeStyle = '#5AA9DE';
                     this.ctx.lineWidth = 1;
                     this.ctx.fillRect(this.selectionRect.x, this.selectionRect.y, this.selectionRect.width, this.selectionRect.height);
                     this.ctx.strokeRect(this.selectionRect.x, this.selectionRect.y, this.selectionRect.width, this.selectionRect.height);
@@ -5946,7 +5987,7 @@ class CanvasEngine {
 
             // Debug Overlay: Draw click point to verify world coordinates
             if (this._debugLastWorldClick) {
-                this.ctx.fillStyle = '#fb4934';
+                this.ctx.fillStyle = '#DD5E54';
                 this.ctx.beginPath();
                 this.ctx.arc(this._debugLastWorldClick.x, this._debugLastWorldClick.y, 5 / zoom, 0, Math.PI * 2);
                 this.ctx.fill();
@@ -5955,7 +5996,10 @@ class CanvasEngine {
                 this.ctx.stroke();
             }
 
-            this.renderDebugInfo();
+            // Developer diagnostic HUD (raw zoom/offset/canvas metrics) — opt-in only.
+            // The bottom status bar already shows Nodes/Edges/Selected/Zoom for users.
+            // Set `engine.debugHUD = true` in the console to surface it.
+            if (this.debugHUD) this.renderDebugInfo();
 
         } finally {
             if (this.webglRenderer) {
@@ -6154,25 +6198,25 @@ class CanvasEngine {
         overlay.style.display = 'flex'; overlay.style.justifyContent = 'center'; overlay.style.alignItems = 'center';
 
         const dialog = document.createElement('div');
-        dialog.style.background = '#282828';
+        dialog.style.background = '#12151C';
         dialog.style.padding = '20px';
         dialog.style.borderRadius = '8px';
-        dialog.style.border = '1px solid #fabd2f';
+        dialog.style.border = '1px solid #CBA96A';
         dialog.style.width = '300px';
 
         const label = document.createElement('div');
         label.textContent = 'Rename Group:';
         label.style.marginBottom = '10px';
-        label.style.color = '#ebdbb2';
+        label.style.color = '#ECEAE3';
         dialog.appendChild(label);
 
         const input = document.createElement('input');
         input.type = 'text';
         input.value = cluster.label || '';
         input.style.width = '100%';
-        input.style.background = '#1d2021';
-        input.style.color = '#ebdbb2';
-        input.style.border = '1px solid #504945';
+        input.style.background = '#0C0E13';
+        input.style.color = '#ECEAE3';
+        input.style.border = '1px solid #272D3A';
         input.style.padding = '8px';
         input.style.boxSizing = 'border-box';
         dialog.appendChild(input);
@@ -6190,8 +6234,8 @@ class CanvasEngine {
 
         const save = document.createElement('button');
         save.textContent = 'Save';
-        save.style.background = '#b8bb26';
-        save.style.color = '#282828';
+        save.style.background = '#74B58C';
+        save.style.color = '#12151C';
         save.style.fontWeight = 'bold';
         save.onclick = () => {
             const val = input.value.trim();
@@ -6567,7 +6611,7 @@ class CanvasEngine {
             if (!node.data.intelligence) node.data.intelligence = {};
             node.data.intelligence.dtr = newDTR;
             this._updateDTRDisplay(newDTR, (node.data && node.data.label) ? node.data.label : node.id);
-            vscode.postMessage({ command: 'updateNodeDTR', nodeId: node.id, dtr: newDTR });
+            if (typeof vscode !== 'undefined') vscode.postMessage({ command: 'updateNodeDTR', nodeId: node.id, dtr: newDTR });
             this.render();
         };
         slider.addEventListener('input', this._dtrSliderHandler);
@@ -6648,6 +6692,15 @@ class CanvasEngine {
         }
     }
 
+    _cssVar(name, fallback) {
+        // Canvas 2D can't consume CSS var() directly — resolve it from :root so the
+        // canvas follows the VS Code editor theme (gruvbox fallback outside VS Code).
+        try {
+            const v = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+            return v || fallback;
+        } catch (e) { return fallback; }
+    }
+
     renderGrid() {
         const gridSize = this.GRID_SNAP_SIZE || 40;
         const zoom = this.transform.zoom;
@@ -6655,7 +6708,7 @@ class CanvasEngine {
 
         this.ctx.beginPath();
         const theme = (typeof SYNAPSE_THEME !== 'undefined') ? SYNAPSE_THEME : null;
-        const gridColor = (theme && theme.COLORS && theme.COLORS.GRID) ? theme.COLORS.GRID : '#333333';
+        const gridColor = this._cssVar('--grid', (theme && theme.COLORS && theme.COLORS.GRID) ? theme.COLORS.GRID : '#1A1F2B');
         this.ctx.strokeStyle = gridColor;
         this.ctx.lineWidth = Math.max(1 / zoom, 0.5);
 
@@ -6769,6 +6822,11 @@ class CanvasEngine {
         });
 
         ctx.restore();
+    }
+
+    // Strip emoji/pictographs from a label so canvas text stays monochrome and on-brand.
+    _cleanLabel(label) {
+        return (label || '').replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE00}-\u{FE0F}\u{200D}]/gu, '').trim();
     }
 
     renderClusters() {
@@ -6894,19 +6952,19 @@ class CanvasEngine {
 
             if (cluster.collapsed) {
                 const headerHeight = 30;
-                this.ctx.fillStyle = cluster.color || (theme ? theme.COLORS.INFO : '#458588');
+                this.ctx.fillStyle = cluster.color || (theme ? theme.COLORS.INFO : '#5AA9DE');
                 this.ctx.fillRect(minX - padding, minY - padding - headerHeight, (maxX - minX) + padding * 2, headerHeight);
 
-                this.ctx.fillStyle = (theme && theme.COLORS) ? theme.COLORS.BG_DARK : '#282828';
+                this.ctx.fillStyle = (theme && theme.COLORS) ? theme.COLORS.BG_DARK : '#12151C';
                 this.ctx.font = `bold ${14 / this.transform.zoom}px Inter, sans-serif`;
                 this.ctx.textAlign = 'left';
                 this.ctx.textBaseline = 'middle';
-                this.ctx.fillText(`[+] ${cluster.label}`, minX - padding + 10, minY - padding - headerHeight / 2);
+                this.ctx.fillText(`[+] ${this._cleanLabel(cluster.label)}`, minX - padding + 10, minY - padding - headerHeight / 2);
             } else {
                 // Expanded
                 const headerHeight = 30;
 
-                const baseColor = cluster.color || (theme ? theme.COLORS.HIGHLIGHT : '#458588');
+                const baseColor = cluster.color || (theme ? theme.COLORS.HIGHLIGHT : '#5AA9DE');
 
                 // Header
                 this.ctx.fillStyle = baseColor;
@@ -6922,11 +6980,11 @@ class CanvasEngine {
                 this.ctx.strokeRect(minX - padding, minY - padding, (maxX - minX) + padding * 2, (maxY - minY) + padding * 2);
 
                 // Label
-                this.ctx.fillStyle = (theme && theme.COLORS) ? theme.COLORS.BG_DARK : '#282828';
+                this.ctx.fillStyle = (theme && theme.COLORS) ? theme.COLORS.BG_DARK : '#12151C';
                 this.ctx.font = `bold ${14 / this.transform.zoom}px Inter, sans-serif`;
                 this.ctx.textAlign = 'left';
                 this.ctx.textBaseline = 'middle';
-                this.ctx.fillText(`[-] ${cluster.label}`, minX - padding + 10, minY - padding - headerHeight / 2);
+                this.ctx.fillText(`[-] ${this._cleanLabel(cluster.label)}`, minX - padding + 10, minY - padding - headerHeight / 2);
             }
 
             cluster._headerBounds = {
@@ -6965,8 +7023,8 @@ class CanvasEngine {
             // 1. 사라진 노드 (Ghost) - [v0.2.17] Disabled as it adds visual clutter for explicitly deleted nodes
             /*
             if (!currentNode) {
-                this.ctx.strokeStyle = '#928374';
-                this.ctx.fillStyle = '#282828';
+                this.ctx.strokeStyle = '#767D8C';
+                this.ctx.fillStyle = '#12151C';
                 this.ctx.strokeRect(ghost.position.x, ghost.position.y, nodeWidth, nodeHeight);
                 this.ctx.font = '10px Inter, sans-serif';
                 this.ctx.textAlign = 'center';
@@ -6975,7 +7033,7 @@ class CanvasEngine {
             */
             // 2. 위치가 바뀐 노드 (Origin point ghost)
             if (currentNode.position.x !== ghost.position.x || currentNode.position.y !== ghost.position.y) {
-                this.ctx.strokeStyle = '#458588';
+                this.ctx.strokeStyle = '#5AA9DE';
                 this.ctx.strokeRect(ghost.position.x, ghost.position.y, nodeWidth, nodeHeight);
 
                 // 이동 경로 표시 (선)
@@ -7052,9 +7110,9 @@ class CanvasEngine {
 
         // Legacy Fallback
         return {
-            borderColor: '#a89984',
-            bgColor: node.data?.color || '#3c3836',
-            icon: '📄',
+            borderColor: '#AEB4C0',
+            bgColor: node.data?.color || '#171B24',
+            icon: '▢',
             lineWidth: 2,
             shape: 'box',
             opacity: 0.98,
@@ -7079,7 +7137,7 @@ class CanvasEngine {
         
         // 1. Proposed / Pending Approval (Bottom Right)
         if (node.status === 'proposed' || node.state === 'pending') {
-            renderCtx.fillStyle = theme.STATUS.WARNING.border || '#fb4934';
+            renderCtx.fillStyle = theme.STATUS.WARNING.border || '#DD5E54';
             renderCtx.font = `${iconSize}px Inter`;
             renderCtx.fillText(theme.STATUS.PROPOSED.icon, x + nodeWidth - 15, y + 55);
         }
@@ -7174,7 +7232,7 @@ class CanvasEngine {
             this.ctx.fill();
 
             if (this.selectedNodes && this.selectedNodes.has(node)) {
-                this.ctx.strokeStyle = '#fabd2f';
+                this.ctx.strokeStyle = '#CBA96A';
                 this.ctx.lineWidth = 4 / zoom;
                 this.ctx.stroke();
             }
@@ -7186,20 +7244,28 @@ class CanvasEngine {
         const isSelected = this.selectedNodes.has(node);
         const isHovered = this.hoveredNode === node;
 
-        const isPartofActivePath = isSelected || isHovered || Array.from(this.selectedNodes).some(n => {
-            return this.edges.some(e => (e.from === n.id && e.to === node.id) || (e.from === node.id && e.to === n.id));
-        }) || (this.hoveredEdge && (this.hoveredEdge.from === node.id || this.hoveredEdge.to === node.id));
+        // [Batch 2] Focus mode: only run the neighbour scan when something is actually
+        // hovered/selected (a perf win at rest), then deep-dim everything off the active subgraph.
+        const hasFocus = (this.selectedNodes && this.selectedNodes.size > 0) || !!this.hoveredNode || !!this.hoveredEdge;
+        let isPartofActivePath = isSelected || isHovered;
+        if (hasFocus && !isPartofActivePath) {
+            isPartofActivePath = Array.from(this.selectedNodes).some(n => {
+                return this.edges.some(e => (e.from === n.id && e.to === node.id) || (e.from === node.id && e.to === n.id));
+            }) || (this.hoveredNode && this.edges.some(e => (e.from === this.hoveredNode.id && e.to === node.id) || (e.from === node.id && e.to === this.hoveredNode.id)))
+              || (this.hoveredEdge && (this.hoveredEdge.from === node.id || this.hoveredEdge.to === node.id));
+        }
 
         let opacity = node.visual?.opacity || 0.4;
         if (isPartofActivePath) opacity = 1.0;
+        else if (hasFocus) opacity = 0.15;
         this.ctx.globalAlpha = opacity;
 
         // 1. 상태별 특수 효과 계산
         const isTombstone = node.status === 'error_tombstone' || (node.data?.issues?.some(i => i.includes('Tombstone')));
 
         if ((node.status === 'error_necrosis' || isTombstone) && zoom > 0.4) {
-            style.bgColor = '#1d2021'; // Dark Necrosis Base
-            style.borderColor = '#fb4934'; // Red Border
+            style.bgColor = '#0C0E13'; // Dark Necrosis Base
+            style.borderColor = '#DD5E54'; // Red Border
         }
 
         // [v0.2.21] Tombstone Rendering (묘비)
@@ -7246,7 +7312,7 @@ class CanvasEngine {
             // High DTR Logic Pulse (Overwrites status glow if significant)
             const dtr = (node.intelligence && node.intelligence.dtr !== undefined) ? node.intelligence.dtr : this.currentDTR;
             if (dtr >= 0.7) {
-                glowColor = (theme.STATUS.HIGH_DTR && theme.STATUS.HIGH_DTR.glow) ? theme.STATUS.HIGH_DTR.glow : '#8a2be2';
+                glowColor = (theme.STATUS.HIGH_DTR && theme.STATUS.HIGH_DTR.glow) ? theme.STATUS.HIGH_DTR.glow : '#9B8CE0';
             }
         }
         // [v0.2.18.2] Promotion Awareness: node is currently in promotion animation
@@ -7256,7 +7322,7 @@ class CanvasEngine {
         if (node.system_pressure > 70) {
             this.ctx.save();
             this.ctx.globalAlpha = (node.system_pressure - 70) / 30 * (0.3 + 0.2 * Math.sin(Date.now() / 150));
-            this.ctx.fillStyle = '#fb4934';
+            this.ctx.fillStyle = '#DD5E54';
             this.ctx.fillRect(-5, -5, nodeWidth + 10, nodeHeight + 10);
             this.ctx.restore();
         }
@@ -7308,7 +7374,7 @@ class CanvasEngine {
         }
 
         if (isSelected) {
-            borderColor = '#fabd2f';
+            borderColor = '#CBA96A';
             lineWidth = 3;
             // Only set glow to yellow if it's not a DTR glowing node
             if (!isDtrGlow) {
@@ -7411,7 +7477,7 @@ class CanvasEngine {
 
             // 2. High-intensity Static Noise (Digital Decay)
             this.ctx.globalAlpha = 0.3 * (0.8 + 0.2 * Math.sin(Date.now() / 50)); // Flickering noise
-            this.ctx.fillStyle = theme.SHADERS.NOISE || '#ebdbb2'; 
+            this.ctx.fillStyle = theme.SHADERS.NOISE || '#ECEAE3'; 
             for (let i = 0; i < 60; i++) {
                 const rx = x - nodeWidth / 2 + Math.random() * nodeWidth;
                 const ry = y - nodeHeight / 2 + Math.random() * nodeHeight;
@@ -7459,7 +7525,7 @@ class CanvasEngine {
             const theme = (typeof SYNAPSE_THEME !== 'undefined') ? SYNAPSE_THEME : (window.SYNAPSE_THEME || null);
             const placement = (theme && theme.UI?.ICON_PLACEMENT) ? theme.UI.ICON_PLACEMENT : { x: 8, y: 8 };
             
-            this.ctx.fillStyle = (theme && theme.COLORS) ? theme.COLORS.TEXT : '#ebdbb2';
+            this.ctx.fillStyle = (theme && theme.COLORS) ? theme.COLORS.TEXT : '#ECEAE3';
             this.ctx.font = '14px Inter, sans-serif';
             this.ctx.textAlign = 'left';
             this.ctx.textBaseline = 'top';
@@ -7468,7 +7534,7 @@ class CanvasEngine {
 
         // Level 2: Normal View
         if (zoom >= 0.4 && zoom <= 1.5) {
-            this.ctx.fillStyle = '#ebdbb2';
+            this.ctx.fillStyle = '#ECEAE3';
             this.ctx.font = 'bold 13px Inter, sans-serif';
             this.ctx.textAlign = 'center';
             this.ctx.textBaseline = 'middle';
@@ -7487,7 +7553,7 @@ class CanvasEngine {
 
         // Level 3: Detail View & Deep LOD
         if (zoom > 1.5) {
-            this.ctx.fillStyle = (theme && theme.COLORS) ? theme.COLORS.TEXT : '#ebdbb2';
+            this.ctx.fillStyle = (theme && theme.COLORS) ? theme.COLORS.TEXT : '#ECEAE3';
             this.ctx.font = 'bold 11px Inter, sans-serif';
             this.ctx.textAlign = 'center';
             this.ctx.fillText(node.data.label, x + nodeWidth / 2, y + 15);
@@ -7508,7 +7574,7 @@ class CanvasEngine {
             // 1. Logic Node: Functions/Classes
             if ((node.type === 'logic' || node.type === 'source') && node.data.summary) {
                 const { functions, classes } = node.data.summary;
-                this.ctx.fillStyle = (theme && theme.COLORS) ? theme.COLORS.ROLE.Logic : '#83a598';
+                this.ctx.fillStyle = (theme && theme.COLORS) ? theme.COLORS.ROLE.Logic : '#5AA9DE';
                 const items = [...(classes || []), ...(functions || [])];
                 items.slice(0, 3).forEach(item => {
                     this.ctx.fillText(`• ${item}`, x + 10, offsetY);
@@ -7518,7 +7584,7 @@ class CanvasEngine {
             // 2. Data Node: Tables/Schema Keys
             else if ((node.type === 'data' || node.type === 'config') && node.data.summary) {
                 const { tables, keys } = node.data.summary;
-                this.ctx.fillStyle = (theme && theme.COLORS) ? theme.COLORS.ROLE.Data : '#fabd2f';
+                this.ctx.fillStyle = (theme && theme.COLORS) ? theme.COLORS.ROLE.Data : '#CBA96A';
                 const items = [...(tables || []), ...(keys || [])];
                 items.slice(0, 3).forEach(item => {
                     this.ctx.fillText(`◆ ${item}`, x + 10, offsetY);
@@ -7528,7 +7594,7 @@ class CanvasEngine {
             // 3. External Node: Status/Latency
             else if (node.type === 'external' && node.data.summary) {
                 const { status, latency } = node.data.summary;
-                this.ctx.fillStyle = (theme && theme.COLORS) ? theme.COLORS.ROLE.External : '#fe8019';
+                this.ctx.fillStyle = (theme && theme.COLORS) ? theme.COLORS.ROLE.External : '#C9874E';
                 if (status) {
                     this.ctx.fillText(`Status: ${status}`, x + 10, offsetY);
                     offsetY += 10;
@@ -7538,13 +7604,13 @@ class CanvasEngine {
                     offsetY += 10;
                 }
             } else if (node.status === 'proposed' || node.state === 'pending') {
-                this.ctx.fillStyle = (theme && theme.COLORS) ? theme.COLORS.BORDER : '#a89984';
+                this.ctx.fillStyle = (theme && theme.COLORS) ? theme.COLORS.BORDER : '#AEB4C0';
                 this.ctx.fillText('⚡ Awaiting Approval', x + 10, offsetY);
                 offsetY += 12;
                 this.ctx.font = '8px Inter, sans-serif';
                 this.ctx.fillText('Click [V] to start deep scan', x + 10, offsetY);
             } else {
-                this.ctx.fillStyle = (theme && theme.COLORS) ? theme.COLORS.BORDER : '#a89984';
+                this.ctx.fillStyle = (theme && theme.COLORS) ? theme.COLORS.BORDER : '#AEB4C0';
                 const desc = node.data.description || 'No detailed analysis available.';
                 this.ctx.fillText(desc.substring(0, 30) + (desc.length > 30 ? '...' : ''), x + 10, offsetY);
             }
@@ -7552,12 +7618,12 @@ class CanvasEngine {
 
         // 6. [v0.2.32] Corner Handles (꼭지점) for Easier Movement
         if (isSelected && zoom > 0.6) {
-            this.ctx.fillStyle = '#fabd2f';
+            this.ctx.fillStyle = '#CBA96A';
             this.ctx.globalAlpha = 1.0;
             const hSize = 8 / zoom; // Handle size
 
             // Draw a subtle border around the whole box
-            this.ctx.strokeStyle = '#fabd2f';
+            this.ctx.strokeStyle = '#CBA96A';
             this.ctx.lineWidth = 1.5 / zoom;
             this.ctx.strokeRect(0, 0, nodeWidth, nodeHeight);
 
@@ -7585,18 +7651,18 @@ class CanvasEngine {
         const btnY = y - btnSize - 5;
 
         // [V] 버튼 (Approve)
-        this.ctx.fillStyle = '#b8bb26';
+        this.ctx.fillStyle = '#74B58C';
         this.ctx.fillRect(vBtnX, btnY, btnSize, btnSize);
-        this.ctx.fillStyle = '#282828';
+        this.ctx.fillStyle = '#12151C';
         this.ctx.font = 'bold 12px Inter, sans-serif';
         this.ctx.textAlign = 'center';
         this.ctx.textBaseline = 'middle';
         this.ctx.fillText('V', vBtnX + btnSize / 2, btnY + btnSize / 2);
 
         // [X] 버튼 (Reject)
-        this.ctx.fillStyle = '#fb4934';
+        this.ctx.fillStyle = '#DD5E54';
         this.ctx.fillRect(xBtnX, btnY, btnSize, btnSize);
-        this.ctx.fillStyle = '#282828';
+        this.ctx.fillStyle = '#12151C';
         this.ctx.fillText('X', xBtnX + btnSize / 2, btnY + btnSize / 2);
     }
 
@@ -7696,7 +7762,7 @@ class CanvasEngine {
             if (dtr > 0) lineWidth += (dtr * 1.5);
 
             const res = {
-                color: themeStyle.color || '#ebdbb2',
+                color: themeStyle.color || '#ECEAE3',
                 dashPattern: dtr > 0 ? [4, 2] : (themeStyle.dash || []),
                 lineWidth: lineWidth,
                 icon: themeStyle.icon || '➤',
@@ -7711,7 +7777,7 @@ class CanvasEngine {
             }
             return res;
         }
-        return { color: '#ebdbb2', dashPattern: [], lineWidth: 2.0 + (weight * 0.8), icon: '➤' };
+        return { color: '#ECEAE3', dashPattern: [], lineWidth: 2.0 + (weight * 0.8), icon: '➤' };
     }
 
     /**
@@ -7912,7 +7978,7 @@ class CanvasEngine {
 
         // [v0.3.29] Mathematical Parity with WebGL Bundling (Perpendicular Normal Vector)
         const isBundlingEnabled = window.enableEdgeBundling !== false && !window.forceStraightEdges;
-        const edgeCountThreshold = 20; 
+        const edgeCountThreshold = 8; // [Batch 2] bundle sooner so medium graphs also get curved routing
         const safeDist = Math.max(dist, 1.0); 
         
         // Normal vector for perpendicular offset
@@ -7958,7 +8024,7 @@ class CanvasEngine {
 
         const theme = (typeof SYNAPSE_THEME !== 'undefined') ? SYNAPSE_THEME : null;
         if (edge.isCircular) {
-            edgeColor = theme ? theme.STATUS.WARNING.border : '#fb4934';
+            edgeColor = theme ? theme.STATUS.WARNING.border : '#DD5E54';
             calculatedLineWidth += 2;
         }
 
@@ -7968,8 +8034,21 @@ class CanvasEngine {
         this.ctx.lineWidth = isSelected || isHovered ? (calculatedLineWidth + 2.5) : calculatedLineWidth;
         // [v0.3.28-fix] Aggressive alpha boost. Anti-aliasing reduces perceived opacity significantly.
         // Base WebGL alpha is 0.5, but WebGL doesn't AA. In Canvas2D we need at least 0.85 to see it clearly against dark bg.
-        let baseAlpha = this.transform.zoom < 0.8 ? 0.95 : 0.75;
-        let finalAlpha = isSelected || isHovered ? 1.0 : (isBundled ? Math.max(0.4, baseAlpha - 0.2) : (isPathSelected ? Math.min(1.0, baseAlpha + 0.1) : baseAlpha));
+        // [Batch 2] Zoom-responsive opacity: fade the edge wall as you zoom out, stay solid up close;
+        // and when a node is focused, deep-dim edges that aren't on its subgraph.
+        const _z = this.transform.zoom;
+        const _edgeFocus = (this.selectedNodes && this.selectedNodes.size > 0) || !!this.hoveredNode || !!this.hoveredEdge;
+        let baseAlpha = Math.max(0.12, Math.min(0.85, 0.12 + _z * 0.7));
+        let finalAlpha;
+        if (isSelected || isHovered) {
+            finalAlpha = 1.0;
+        } else if (isPathSelected) {
+            finalAlpha = Math.min(1.0, baseAlpha + 0.25);
+        } else if (_edgeFocus) {
+            finalAlpha = baseAlpha * 0.12;
+        } else {
+            finalAlpha = isBundled ? Math.max(0.10, baseAlpha - 0.15) : baseAlpha;
+        }
         
         if (isEdgeHidden && isPathSelected) finalAlpha = 0.3;
         if (this.focusTopNodes && !isPathSelected) {
@@ -7977,7 +8056,7 @@ class CanvasEngine {
         }
         
         this.ctx.globalAlpha = finalAlpha;
-        this.ctx.strokeStyle = isSelected || isHovered ? (theme ? theme.STATUS.WARNING.border : '#fabd2f') : edgeColor;
+        this.ctx.strokeStyle = isSelected || isHovered ? (theme ? theme.STATUS.WARNING.border : '#CBA96A') : edgeColor;
         this.ctx.moveTo(fromX, fromY);
         this.ctx.quadraticCurveTo(cpX, cpY, toX, toY);
         this.ctx.stroke();
@@ -7989,7 +8068,7 @@ class CanvasEngine {
                 const t = p.progress;
                 const px = (1 - t) * (1 - t) * fromX + 2 * (1 - t) * t * cpX + t * t * toX;
                 const py = (1 - t) * (1 - t) * fromY + 2 * (1 - t) * t * cpY + t * t * toY;
-                this.ctx.fillStyle = theme ? theme.STATUS.WARNING.border : '#fabd2f';
+                this.ctx.fillStyle = theme ? theme.STATUS.WARNING.border : '#CBA96A';
                 this.ctx.beginPath();
                 this.ctx.arc(px, py, 4, 0, Math.PI * 2);
                 this.ctx.fill();
@@ -8058,7 +8137,7 @@ class CanvasEngine {
         const badgeSize = Math.max(14, 22 / this.transform.zoom);
 
         // [v0.3.22] Unified Edge Badge Specification (Delegated to Theme)
-        const badgeStyle = theme ? (theme.getEdgeBadgeStyle ? theme.getEdgeBadgeStyle(edge) : { text: '➤ ✅', bgColor: 'rgba(40,40,40,0.9)', borderColor: '#83a598', textColor: '#ebdbb2' }) : { text: '➤ ✅', bgColor: 'rgba(40,40,40,0.9)', borderColor: '#83a598', textColor: '#ebdbb2' };
+        const badgeStyle = theme ? (theme.getEdgeBadgeStyle ? theme.getEdgeBadgeStyle(edge) : { text: '➤ ✅', bgColor: 'rgba(40,40,40,0.9)', borderColor: '#5AA9DE', textColor: '#ECEAE3' }) : { text: '➤ ✅', bgColor: 'rgba(40,40,40,0.9)', borderColor: '#5AA9DE', textColor: '#ECEAE3' };
         
         const combinedText = badgeStyle.text;
         const isPending = badgeStyle.isPending;
@@ -8101,7 +8180,7 @@ class CanvasEngine {
                 // 2. Text Rendering
                 ctx.textAlign = 'center';
                 ctx.textBaseline = 'middle';
-                ctx.fillStyle = theme ? theme.COLORS.TEXT : '#ebdbb2';
+                ctx.fillStyle = theme ? theme.COLORS.TEXT : '#ECEAE3';
                 ctx.fillText(combinedText, bMidX, bMidY);
 
                 // [v0.3.13] Legacy Icon Restoration: B and D badges
@@ -8113,9 +8192,9 @@ class CanvasEngine {
                     
                     ctx.beginPath();
                     ctx.arc(lx, ly, ls * 0.8, 0, Math.PI * 2);
-                    ctx.fillStyle = edge.isDeterministicFracture ? (theme ? theme.STATUS.ERROR.color : '#fb4934') : (theme ? theme.STATUS.WARNING.border : '#fabd2f');
+                    ctx.fillStyle = edge.isDeterministicFracture ? (theme ? theme.STATUS.ERROR.color : '#DD5E54') : (theme ? theme.STATUS.WARNING.border : '#CBA96A');
                     ctx.fill();
-                    ctx.fillStyle = theme ? theme.COLORS.BACKGROUND : '#1d2021';
+                    ctx.fillStyle = theme ? theme.COLORS.BACKGROUND : '#0C0E13';
                     ctx.font = `bold ${ls}px Monospace`;
                     ctx.fillText(legacyChar, lx, ly);
                 }
@@ -8244,14 +8323,14 @@ class CanvasEngine {
             ];
 
             handles.forEach(h => {
-                this.ctx.fillStyle = '#fabd2f';
-                this.ctx.strokeStyle = '#3c3836';
+                this.ctx.fillStyle = '#CBA96A';
+                this.ctx.strokeStyle = '#171B24';
                 this.ctx.lineWidth = 2 / this.transform.zoom;
 
                 // 광택/발광 효과
                 if (this.isAnimating && !this.isDragging) {
                     this.ctx.shadowBlur = 10 / this.transform.zoom;
-                    this.ctx.shadowColor = '#fabd2f';
+                    this.ctx.shadowColor = '#CBA96A';
                 }
 
                 this.ctx.beginPath();
@@ -8300,14 +8379,14 @@ class CanvasEngine {
 
                 handles.forEach(h => {
                     const theme = (typeof SYNAPSE_THEME !== 'undefined') ? SYNAPSE_THEME : null;
-                    this.ctx.fillStyle = cluster.color || (theme ? theme.COLORS.HIGHLIGHT : '#fabd2f');
-                    this.ctx.strokeStyle = theme ? theme.COLORS.BORDER : '#3c3836';
+                    this.ctx.fillStyle = cluster.color || (theme ? theme.COLORS.HIGHLIGHT : '#CBA96A');
+                    this.ctx.strokeStyle = theme ? theme.COLORS.BORDER : '#171B24';
                     this.ctx.lineWidth = 2 / this.transform.zoom;
 
                     // 광택/발광 효과 (드래그 중 임시 차단)
                     if (this.isAnimating && !this.isDragging) {
                         this.ctx.shadowBlur = 10 / this.transform.zoom;
-                        this.ctx.shadowColor = theme ? theme.COLORS.HIGHLIGHT : '#fabd2f';
+                        this.ctx.shadowColor = theme ? theme.COLORS.HIGHLIGHT : '#CBA96A';
                     }
 
                     this.ctx.beginPath();
@@ -8374,7 +8453,7 @@ class CanvasEngine {
 
         // 유령 엣지 그리기
         const theme = (typeof SYNAPSE_THEME !== 'undefined') ? SYNAPSE_THEME : null;
-        this.ctx.strokeStyle = this.edgeTarget ? (theme ? theme.COLORS.SUCCESS : '#b8bb26') : (theme ? theme.COLORS.TEXT_MUTED : '#928374');
+        this.ctx.strokeStyle = this.edgeTarget ? (theme ? theme.COLORS.SUCCESS : '#74B58C') : (theme ? theme.COLORS.TEXT_MUTED : '#767D8C');
         this.ctx.lineWidth = 2;
         this.ctx.setLineDash([5, 5]);
 
@@ -8409,10 +8488,10 @@ class CanvasEngine {
             // 타겟 중심부의 그림자/글로우 연산도 드래그 중 오프 처리
             if (!this.isDragging) {
                 this.ctx.shadowBlur = 15;
-                this.ctx.shadowColor = theme ? theme.COLORS.SUCCESS : '#b8bb26';
+                this.ctx.shadowColor = theme ? theme.COLORS.SUCCESS : '#74B58C';
             }
 
-            this.ctx.fillStyle = theme ? theme.COLORS.SUCCESS : '#b8bb26';
+            this.ctx.fillStyle = theme ? theme.COLORS.SUCCESS : '#74B58C';
             this.ctx.fill();
             this.ctx.shadowBlur = 0; // 리셋
         }
@@ -8486,15 +8565,15 @@ class CanvasEngine {
         const webglStatus = this.webglEnabled ? 'ACTIVE' : 'OFF';
         const cacheSize = this.edgeValidationCache ? this.edgeValidationCache.size : 0;
         
-        let color = '#fb4934';
+        let color = '#DD5E54';
         if (theme) {
             color = fps > 55 ? theme.UI.FPS.high : (fps > 30 ? theme.UI.FPS.mid : theme.UI.FPS.low);
             const wColor = theme.UI.FPS.webgl;
             const cColor = theme.UI.FPS.cache;
             fpsEl.innerHTML = `<span style="color: ${color}">${fps} FPS</span> | <span style="color: ${wColor}">WebGL: ${webglStatus}</span> | <span style="color: ${cColor}">Cache: ${cacheSize}</span>`;
         } else {
-            color = fps > 55 ? '#b8bb26' : (fps > 30 ? '#fabd2f' : '#fb4934');
-            fpsEl.innerHTML = `<span style="color: ${color}">${fps} FPS</span> | <span style="color: #83a598">WebGL: ${webglStatus}</span> | <span style="color: #d3869b">Cache: ${cacheSize}</span>`;
+            color = fps > 55 ? '#74B58C' : (fps > 30 ? '#CBA96A' : '#DD5E54');
+            fpsEl.innerHTML = `<span style="color: ${color}">${fps} FPS</span> | <span style="color: #5AA9DE">WebGL: ${webglStatus}</span> | <span style="color: #C58FA8">Cache: ${cacheSize}</span>`;
         }
     }
 
@@ -8511,9 +8590,9 @@ class CanvasEngine {
         this.ctx.lineTo(width - 10, height);
         this.ctx.closePath();
 
-        this.ctx.fillStyle = theme ? theme.STATUS.NECROSIS.color : '#1d2021';
+        this.ctx.fillStyle = theme ? theme.STATUS.NECROSIS.color : '#0C0E13';
         this.ctx.fill();
-        this.ctx.strokeStyle = theme ? theme.STATUS.NECROSIS.border : '#fb4934';
+        this.ctx.strokeStyle = theme ? theme.STATUS.NECROSIS.border : '#DD5E54';
         this.ctx.lineWidth = 3;
         this.ctx.stroke();
 
@@ -8527,7 +8606,7 @@ class CanvasEngine {
         this.ctx.stroke();
 
         // Label
-        this.ctx.fillStyle = theme ? theme.STATUS.NECROSIS.border : '#fb4934';
+        this.ctx.fillStyle = theme ? theme.STATUS.NECROSIS.border : '#DD5E54';
         this.ctx.font = 'bold 18px Inter, sans-serif';
         this.ctx.textAlign = 'center';
         this.ctx.fillText('🪦', width / 2, 38);
@@ -8559,10 +8638,10 @@ class CanvasEngine {
             right: 20px;
             min-width: 260px;
             background: rgba(29, 32, 33, 0.97);
-            border: 1px solid ${isClean ? '#b8bb26' : '#83a598'};
+            border: 1px solid ${isClean ? '#74B58C' : '#5AA9DE'};
             border-radius: 10px;
             padding: 14px 18px;
-            color: #ebdbb2;
+            color: #ECEAE3;
             font-family: 'Inter', 'JetBrains Mono', monospace;
             font-size: 12px;
             z-index: 10050;
@@ -8573,36 +8652,36 @@ class CanvasEngine {
 
         // Pressure bar
         const barFill = Math.min(100, pressure);
-        const barColor = pressure >= 70 ? '#fb4934' : pressure >= 40 ? '#fabd2f' : '#b8bb26';
+        const barColor = pressure >= 70 ? '#DD5E54' : pressure >= 40 ? '#CBA96A' : '#74B58C';
 
         panel.innerHTML = `
             <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;">
                 <span style="font-size:16px;">${isClean ? '✅' : '🔍'}</span>
-                <span style="font-weight:bold;color:${isClean ? '#b8bb26' : '#83a598'};font-size:13px;">
+                <span style="font-weight:bold;color:${isClean ? '#74B58C' : '#5AA9DE'};font-size:13px;">
                     VIRTUAL DEBUG ${isClean ? 'CLEAN' : 'SCAN COMPLETE'}
                 </span>
             </div>
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px 16px;margin-bottom:10px;">
-                <span style="color:#a89984;">☣ Necrotic Nodes</span>
-                <span style="color:${necroCount > 0 ? '#fb4934' : '#b8bb26'};font-weight:bold;">${necroCount}</span>
-                <span style="color:#a89984;">⚡ Fractured Edges</span>
-                <span style="color:${fractureCount > 0 ? '#d3869b' : '#b8bb26'};font-weight:bold;">${fractureCount}</span>
-                <span style="color:#a89984;">🔴 Errors</span>
-                <span style="color:${errorCount > 0 ? '#fb4934' : '#b8bb26'};font-weight:bold;">${errorCount}</span>
-                <span style="color:#a89984;">⚠ Warnings</span>
-                <span style="color:${warnCount > 0 ? '#fabd2f' : '#b8bb26'};font-weight:bold;">${warnCount}</span>
+                <span style="color:#AEB4C0;">☣ Necrotic Nodes</span>
+                <span style="color:${necroCount > 0 ? '#DD5E54' : '#74B58C'};font-weight:bold;">${necroCount}</span>
+                <span style="color:#AEB4C0;">⚡ Fractured Edges</span>
+                <span style="color:${fractureCount > 0 ? '#C58FA8' : '#74B58C'};font-weight:bold;">${fractureCount}</span>
+                <span style="color:#AEB4C0;">🔴 Errors</span>
+                <span style="color:${errorCount > 0 ? '#DD5E54' : '#74B58C'};font-weight:bold;">${errorCount}</span>
+                <span style="color:#AEB4C0;">⚠ Warnings</span>
+                <span style="color:${warnCount > 0 ? '#CBA96A' : '#74B58C'};font-weight:bold;">${warnCount}</span>
             </div>
             <div style="margin-bottom:6px;">
                 <div style="display:flex;justify-content:space-between;margin-bottom:3px;">
-                    <span style="color:#a89984;font-size:10px;">SYSTEM PRESSURE</span>
+                    <span style="color:#AEB4C0;font-size:10px;">SYSTEM PRESSURE</span>
                     <span style="color:${barColor};font-size:10px;font-weight:bold;">${pressure}%</span>
                 </div>
-                <div style="background:#3c3836;border-radius:3px;height:5px;overflow:hidden;">
+                <div style="background:#171B24;border-radius:3px;height:5px;overflow:hidden;">
                     <div style="width:${barFill}%;height:100%;background:${barColor};border-radius:3px;
                         transition:width 0.6s ease;box-shadow:0 0 6px ${barColor};"></div>
                 </div>
             </div>
-            <div style="color:#665c54;font-size:10px;text-align:right;margin-top:6px;">
+            <div style="color:#353D4D;font-size:10px;text-align:right;margin-top:6px;">
                 ${isClean ? 'No physical errors detected.' : 'Cyan nodes = VD affected. Purple edges = fractured.'}
             </div>
         `;
@@ -8939,7 +9018,7 @@ function initCanvas() {
             case 'analysisProgress': {
                 const loadingText = document.querySelector('#loading div:not(.spinner)');
                 if (loadingText) {
-                    loadingText.textContent = message.message || '프로젝트 분석 중...';
+                    loadingText.textContent = message.message || 'Analyzing project...';
                 }
                 break;
             }
@@ -9041,11 +9120,11 @@ function initCanvas() {
                     if (message.isRecording) {
                         recBtn.classList.add('recording');
                         recBtn.textContent = '⏹ STOP';
-                        recBtn.title = '레코딩 중... (클릭하여 저장)';
+                        recBtn.title = 'Recording... (click to save)';
                     } else {
                         recBtn.classList.remove('recording');
                         recBtn.textContent = '⏺ REC';
-                        recBtn.title = 'Context 레코딩 토글 (CTRL+ALT+M)';
+                        recBtn.title = 'Context recording toggle (CTRL+ALT+M)';
                     }
                 }
                 break;
@@ -9282,7 +9361,7 @@ function initCanvas() {
     document.getElementById('btn-rebootstrap')?.addEventListener('click', () => {
         if (typeof vscode !== 'undefined') {
             const confirmed = window.confirm(
-                'Deep Reset을 실행하시겠습니까?\n\n이 작업은 프로젝트를 전체 재스캔하며, 현재까지 편집한 노드 위치, 커스텀 연결, 클러스터링 등의 모든 캔버스 수정 사항이 초기화됩니다.\n계속하시겠습니까?'
+                'Run Deep Reset?\n\nThis rescans the entire project and resets all canvas modifications so far — node positions, custom connections, clustering, etc.\nContinue?'
             );
             if (confirmed) {
                 vscode.postMessage({ command: 'reBootstrap' });
@@ -9295,7 +9374,7 @@ function initCanvas() {
     document.getElementById('btn-reset-state')?.addEventListener('click', () => {
         if (typeof vscode !== 'undefined') {
             const confirmed = window.confirm(
-                '🔄 project_state.json을 빈 상태로 초기화하시겠습니까?\n\n노드, 엣지, 클러스터 등 저장된 모든 캔버스 상태가 삭제됩니다.\n(소스 코드는 변경되지 않습니다.)'
+                '🔄 Reset project_state.json to an empty state?\n\nAll saved canvas state — nodes, edges, clusters — will be deleted.\n(Source code is not changed.)'
             );
             if (confirmed) {
                 vscode.postMessage({ command: 'resetProjectState' });
@@ -9358,7 +9437,7 @@ function initCanvas() {
         const btn = document.getElementById('btn-record-label');
         if (btn) {
             btn.textContent = engine.isRecording ? '🔴 Recording' : '⏺ Context';
-            btn.style.color = engine.isRecording ? '#fb4934' : '';
+            btn.style.color = engine.isRecording ? '#DD5E54' : '';
         }
         vscode?.postMessage({ command: 'showMessage', text: `Context Recording: ${engine.isRecording ? 'STARTED' : 'STOPPED'}` });
     });

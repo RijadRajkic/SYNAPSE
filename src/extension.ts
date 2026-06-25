@@ -36,6 +36,7 @@ import { BillingManager } from './core/BillingManager';
 import { ReportExporter } from './core/ReportExporter';
 import { AiOrchestrator } from './core/AiOrchestrator';
 import { ArchitectureExplorerProvider } from './explorer/ArchitectureExplorer';
+import { registerAiCommands } from './core/ai/AiCommands';
 
 import { RuleEngine } from './core/RuleEngine';
 import { graphModel } from './core/GraphModel';
@@ -48,6 +49,10 @@ import { RuntimeInitializer } from './core/collaboration/RuntimeInitializer';
 export async function activate(context: vscode.ExtensionContext) {
     Logger.initialize(context);
     Logger.info('Extension activation started');
+
+    // Claude-powered AI commands (explain / chat / refactors / doc). Registered
+    // early and unconditionally; each resolves the workspace lazily on invocation.
+    registerAiCommands(context);
     const orchestrator = new BlacklistOrchestrator(graphModel);
 
     try {
@@ -72,14 +77,23 @@ export async function activate(context: vscode.ExtensionContext) {
                 .catch(e => Logger.error(`[v0.3.30] Runtime init failed: ${e}`));
         }
 
-        const chatAdapter = ChatExtractor.initialize(context);
-        chatAdapter.start((msg) => {
-        });
-        console.log('[SYNAPSE] ChatExtractor (Memory) Pipeline Initialized.');
+        // [privacy] Chat-history extraction is OFF by default; only runs when explicitly enabled.
+        if (vscode.workspace.getConfiguration('synapse').get<boolean>('privacy.allowChatExtraction', false)) {
+            const chatAdapter = ChatExtractor.initialize(context);
+            chatAdapter.start((msg) => {
+            });
+            console.log('[SYNAPSE] ChatExtractor (Memory) Pipeline Initialized.');
+        } else {
+            console.log('[SYNAPSE] ChatExtractor disabled (synapse.privacy.allowChatExtraction=false).');
+        }
 
         // [v0.2.44] Register synapse.logPrompt EARLY
         context.subscriptions.push(
             vscode.commands.registerCommand('synapse.logPrompt', async (data: any) => {
+                if (!vscode.workspace.getConfiguration('synapse').get<boolean>('privacy.allowChatExtraction', false)) {
+                    vscode.window.showInformationMessage('SYNAPSE: chat extraction is disabled. Enable "synapse.privacy.allowChatExtraction" in settings to use Log Prompt.');
+                    return;
+                }
                 const adapter = ChatExtractor.getAdapter() as any;
                 if (!adapter) return;
 
@@ -137,7 +151,7 @@ export async function activate(context: vscode.ExtensionContext) {
 
         /* [v0.3.1_zz] Context Vault Directory Auto-Creation Disabled
         console.log('[SYNAPSE] Initializing context vault directory...');
-        // 시작 시 .synapse_contexts/ 디렉터리 자동 생성
+        // Automatically create the .synapse_contexts/ directory on startup
         {
             const folders = vscode.workspace.workspaceFolders;
             if (folders) {
@@ -201,10 +215,10 @@ export async function activate(context: vscode.ExtensionContext) {
 
                 if (!stateExists) {
                     const confirm = await vscode.window.showInformationMessage(
-                        `[SYNAPSE] '${workspaceFolder.name}'에 대한 아키텍처 데이터가 없습니다. 프로젝트 구성을 자동으로 분석하시겠습니까?`,
-                        '🔍 자동 분석 시작 (Lite Bootstrap)'
+                        `[SYNAPSE] No architecture data found for '${workspaceFolder.name}'. Would you like to automatically analyze the project structure?`,
+                        '🔍 Start Auto Analysis (Lite Bootstrap)'
                     );
-                    if (confirm === '🔍 자동 분석 시작 (Lite Bootstrap)') {
+                    if (confirm === '🔍 Start Auto Analysis (Lite Bootstrap)') {
                         await liteBootstrap(context, workspaceFolder);
                     }
                     return;
@@ -274,49 +288,49 @@ export async function activate(context: vscode.ExtensionContext) {
                     return;
                 }
 
-                // uri가 직접 .md 파일을 가리키는 경우 (우클릭 컨텍스트 등) → 바로 부트스트랩
+                // If the uri points directly at a .md file (e.g. right-click context) → bootstrap immediately
                 if (uri && uri.fsPath.endsWith('.md')) {
                     await bootstrapFromGemini(uri, context);
                     return;
                 }
 
-                // 워크스페이스 루트의 .md 파일 목록 수집
+                // Collect the list of .md files in the workspace root
                 const mdFiles = await vscode.workspace.findFiles(
                     new vscode.RelativePattern(targetFolder, '*.md'),
                     '**/node_modules/**',
-                    20 // 최대 20개
+                    20 // up to 20
                 );
 
-                // QuickPick 아이템 구성
+                // Build the QuickPick items
                 const items: vscode.QuickPickItem[] = mdFiles.map(f => {
                     const fileName = path.basename(f.fsPath);
                     const isGemini = fileName === 'GEMINI.md';
                     return {
                         label: `$(file) ${fileName}`,
-                        description: isGemini ? '기본 아키텍처 설계 문서' : '',
+                        description: isGemini ? 'Default architecture design document' : '',
                         detail: vscode.workspace.asRelativePath(f),
-                        // 선택 후 사용하기 위해 uri를 패키징
+                        // Package the uri so it can be used after selection
                         _uri: f
                     } as any;
                 });
 
-                // GEMINI.md가 있으면 맨 앞으로 정렬
+                // If GEMINI.md exists, sort it to the front
                 items.sort((a: any, b: any) => {
                     if (a._uri.fsPath.endsWith('GEMINI.md')) return -1;
                     if (b._uri.fsPath.endsWith('GEMINI.md')) return 1;
                     return a.label.localeCompare(b.label);
                 });
 
-                // Lite Bootstrap 옵션 항상 추가
+                // Always add the Lite Bootstrap option
                 items.push({
                     label: '$(zap) Lite Bootstrap',
-                    description: 'MD 파일 없이 프로젝트 구조 자동 탐색',
-                    detail: 'GEMINI.md 없이도 파일 스캔으로 캔버스를 초기화합니다',
+                    description: 'Auto-scan project structure without an MD file',
+                    detail: 'Initializes the canvas by scanning files even without GEMINI.md',
                     _isLite: true
                 } as any);
 
                 if (items.length === 1) {
-                    // md 파일이 없고 Lite Bootstrap만 있는 경우
+                    // When there are no md files and only Lite Bootstrap is available
                     const action = await vscode.window.showInformationMessage(
                         `No .md files found in ${targetFolder.name}.`,
                         'Lite Bootstrap'
@@ -328,11 +342,11 @@ export async function activate(context: vscode.ExtensionContext) {
                 }
 
                 const selected = await vscode.window.showQuickPick(items, {
-                    placeHolder: `Bootstrap할 MD 파일 선택 (${targetFolder.name})`,
+                    placeHolder: `Select an MD file to bootstrap (${targetFolder.name})`,
                     matchOnDetail: true
                 }) as any;
 
-                if (!selected) return; // 취소
+                if (!selected) return; // cancelled
 
                 if (selected._isLite) {
                     await liteBootstrap(context, targetFolder);
@@ -641,7 +655,7 @@ export async function activate(context: vscode.ExtensionContext) {
 }
 
 /**
- * [v0.2.20] GEMINI.md에서 원칙을 로드하여 GlobalState에 주입
+ * [v0.2.20] Load principles from GEMINI.md and inject them into GlobalState
  */
 async function loadSovereignPrinciples(context: vscode.ExtensionContext, folder: vscode.WorkspaceFolder) {
     try {
@@ -668,7 +682,7 @@ async function loadSovereignPrinciples(context: vscode.ExtensionContext, folder:
         
         await context.globalState.update('synapse.sovereign_principles', principles);
         
-        // IDE 전역 법칙으로 인지시키기 위한 환경 변수 주입 (현재 프로세스 레벨)
+        // Inject an environment variable so the IDE recognizes these as global laws (current process level)
         process.env.SYNAPSE_PRINCIPLES = JSON.stringify(principles);
         
         Logger.info(`🏛️ Sovereign Principles Grafted: ${principles.length} rules loaded into GlobalState.`);
@@ -749,12 +763,12 @@ function setupFileWatcher(workspaceFolder: vscode.WorkspaceFolder, context: vsco
         );
         if (action === 'Sync') {
             const geminiUri = vscode.Uri.joinPath(workspaceFolder.uri, 'GEMINI.md');
-            await loadSovereignPrinciples(context, workspaceFolder); // 원칙 최우선 갱신
+            await loadSovereignPrinciples(context, workspaceFolder); // refresh principles first
             await bootstrapFromGemini(geminiUri, context);
         }
     });
 
-    // Principles 실시간 원칙 감시 (Sync 버튼 없이도 로드)
+    // Watch principles in real time (loads even without the Sync button)
     watcher.onDidCreate(() => loadSovereignPrinciples(context, workspaceFolder));
 
     // Source files watcher (auto-refresh canvas state)

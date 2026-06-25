@@ -1052,7 +1052,7 @@ app.get('{*path}', (_req, res) => {
 
 function tryListen(port: number, maxAttempts: number = 10): Promise<number> {
     return new Promise((resolve, reject) => {
-        const server = app.listen(port, '0.0.0.0');
+        const server = app.listen(port, '127.0.0.1');
         server.on('listening', () => {
             httpServer = server;
             resolve(port);
@@ -1079,9 +1079,10 @@ function tryListen(port: number, maxAttempts: number = 10): Promise<number> {
             pid: process.pid,
             projectUUID: schema.projectUUID,
             serverName,
-            adminSecret: ADMIN_SECRET  // TODO: security risk — plaintext on disk. Replace with challenge-response auth.
-        }, null, 2));
-        console.log(`\n✅ Standalone API server running at http://0.0.0.0:${actualPort}`);
+            adminSecret: ADMIN_SECRET  // per-process random secret (crypto.randomBytes); restricted to owner-only below.
+        }, null, 2), { mode: 0o600 });
+        fs.chmodSync(serverInfoPath, 0o600);  // mode arg only applies on create; chmod makes 0600 deterministic on overwrite.
+        console.log(`\n✅ Standalone API server running at http://127.0.0.1:${actualPort}`);
         console.log(`ℹ️  API only — no browser UI served.`);
 
         // Graceful Shutdown

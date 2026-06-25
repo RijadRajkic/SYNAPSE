@@ -94,7 +94,7 @@ export class LogicAnalyzer {
                 issues.push({
                     type: 'isolated',
                     severity: 'medium',
-                    message: `고립된 노드: '${node.data!.label}'이(가) 어떤 흐름과도 연결되어 있지 않습니다.`,
+                    message: `Isolated node: '${node.data!.label}' is not connected to any flow.`,
                     nodeIds: [node.id]
                 });
             }
@@ -109,7 +109,7 @@ export class LogicAnalyzer {
                 issues.push({
                     type: 'schema-violation',
                     severity: 'high',
-                    message: `스키마 위반: '${node.data!.label}' 노드가 알 수 없는 타입('${node.type}')을 가지고 있습니다. LLM 환각(Hallucination)일 수 있습니다.`,
+                    message: `Schema violation: node '${node.data!.label}' has an unknown type ('${node.type}'). This may be an LLM hallucination.`,
                     nodeIds: [node.id]
                 });
             }
@@ -120,7 +120,7 @@ export class LogicAnalyzer {
                 issues.push({
                     type: 'schema-violation',
                     severity: 'critical',
-                    message: `스키마 위반: 식별자 '${edge.id}'를 가진 엣지의 연결점(from/to)이 유실되었습니다.`,
+                    message: `Schema violation: edge '${edge.id}' is missing its endpoints (from/to).`,
                     nodeIds: []
                 });
             }
@@ -165,7 +165,7 @@ export class LogicAnalyzer {
             issues.push({
                 type: 'circular',
                 severity: 'critical',
-                message: `순환 의존성 발견: ${labels.join(' -> ')} -> ${labels[0]}`,
+                message: `Circular dependency found: ${labels.join(' -> ')} -> ${labels[0]}`,
                 nodeIds: cycle
             });
         });
@@ -183,7 +183,7 @@ export class LogicAnalyzer {
                     issues.push({
                         type: 'dead-end',
                         severity: 'high',
-                        message: `로직 단절(Dead-end): '${node.data!.label}'에서 더 이상 진행되는 흐름이 없습니다.`,
+                        message: `Dead-end: no flow continues from '${node.data!.label}'.`,
                         nodeIds: [node.id]
                     });
                 }
@@ -198,7 +198,7 @@ export class LogicAnalyzer {
                 issues.push({
                     type: 'bottleneck',
                     severity: 'medium',
-                    message: `병목 지점 의심: '${node.data!.label}'에 ${incoming.length}개의 의존성이 집중되어 있습니다.`,
+                    message: `Possible bottleneck: ${incoming.length} dependencies converge on '${node.data!.label}'.`,
                     nodeIds: [node.id]
                 });
             }
@@ -210,12 +210,12 @@ export class LogicAnalyzer {
      */
     public generateReport(issues: AnalysisIssue[], projectRoot: string, nodes: Node[]): string {
         const reportPath = path.join(projectRoot, 'LOGIC_REPORT.md');
-        let content = `# 🛡️ [VISUAL IMPACT] LOGIC_REPORT.md - 아키텍처 로직 리포트\n\n`;
-        content += `생성 일시: ${new Date().toLocaleString()}\n`;
+        let content = `# 🛡️ [VISUAL IMPACT] LOGIC_REPORT.md - Architecture Logic Report\n\n`;
+        content += `Generated: ${new Date().toLocaleString()}\n`;
         content += `Test Status: ${issues.length === 0 ? '✅ Pass' : '❌ Fail (Visual Indicator: Red-out)'}\n\n`;
 
         if (issues.length === 0) {
-            content += `✅ 분석 결과, 발견된 아키텍처 결함이 없으며 시스템 형상이 매우 견고합니다.\n`;
+            content += `✅ Analysis found no architectural defects; the system shape is very robust.\n`;
         } else {
             const necrosis = issues.filter(i => i.type === 'circular' || i.type === 'schema-violation');
             
@@ -229,24 +229,24 @@ export class LogicAnalyzer {
                     content += `- 🔴 **${issue.message}**: ${links.join(', ')}\n`;
                 });
             } else {
-                content += `- 발견된 괴사 노드가 없습니다.\n`;
+                content += `- No necrotic nodes found.\n`;
             }
 
             content += `\n## ⚡ [Broken Edge] Fractured Edges\n`;
             const fractures = issues.filter(i => i.type === 'circular' || i.type === 'schema-violation');
             if (fractures.length > 0) {
-                content += `- 구조적 결함으로 인해 다수의 엣지가 굴절 및 단절되었습니다. (시각적 파손 적용됨)\n`;
+                content += `- Structural defects caused many edges to bend and break. (visual damage applied)\n`;
             } else {
-                content += `- 논리적 흐름이 안전하게 연결되어 있습니다.\n`;
+                content += `- Logical flow is safely connected.\n`;
             }
 
             content += `\n## 🌡️ [Pressure Log] Inference Pressure\n`;
             const pressure = Math.min(100, (issues.length * 15));
-            content += `- **현재 시스템 압력**: \`${pressure}%\` ${pressure >= 70 ? '🔥 (Critical Red-out)' : '🟢 (Stable)'}\n`;
-            content += `- 인퍼런스 압력이 최고조였던 지점에서 시각적 경고가 발생했습니다.\n`;
+            content += `- **Current system pressure**: \`${pressure}%\` ${pressure >= 70 ? '🔥 (Critical Red-out)' : '🟢 (Stable)'}\n`;
+            content += `- A visual warning was raised at peak inference pressure.\n`;
 
             content += `\n## 🚀 [Turbo Mode Feedback]\n`;
-            content += `- 터보 모드(고밀도 추론) 분석을 통해 잠재적인 논리 병목 지점을 ${issues.length > 0 ? '확인' : '최적화'}했습니다.\n`;
+            content += `- Turbo mode (high-density inference) analysis ${issues.length > 0 ? 'identified' : 'optimized'} potential logic bottlenecks.\n`;
 
             // [v0.3.21] Architectural Hints section
             const hints = issues.filter(i => i.message.includes('[Hint]'));
@@ -262,7 +262,7 @@ export class LogicAnalyzer {
             }
         }
 
-        content += `\n---\n*이 리포트는 SYNAPSE Logic Analyzer v2.0(Visual Impact Engine)에 의해 자동 생성되었습니다.*`;
+        content += `\n---\n*This report was auto-generated by SYNAPSE Logic Analyzer v2.0 (Visual Impact Engine).*`;
 
         fs.writeFileSync(reportPath, content, 'utf8');
         return reportPath;
@@ -309,7 +309,7 @@ export class LogicAnalyzer {
                     issues.push({
                         type: 'architecture-violation',
                         severity: 'medium', // Use 'medium' instead of 'warning' because 'warning' is not in the severity union type
-                        message: `[Unsupported Language] 연결된 노드 중 일부가 분석 지원 대상 언어가 아닙니다 (${guardrail.supported_languages.join(', ')} 권장).`,
+                        message: `[Unsupported Language] Some connected nodes are not in a supported analysis language (${guardrail.supported_languages.join(', ')} recommended).`,
                         nodeIds: [edge.from, edge.to]
                     });
                 }
@@ -345,7 +345,7 @@ export class LogicAnalyzer {
                             issues.push({
                                 type: 'architecture-violation',
                                 severity: 'critical',
-                                message: `[Layer Gravity Violation] '${sourceNode.data!.label}' -> '${targetNode.data!.label}' (Layer ${sourceLayer} -> ${targetLayer}). 역행은 금지됩니다.`,
+                                message: `[Layer Gravity Violation] '${sourceNode.data!.label}' -> '${targetNode.data!.label}' (Layer ${sourceLayer} -> ${targetLayer}). Backward dependencies are not allowed.`,
                                 nodeIds: [edge.from, edge.to]
                             });
                         }
@@ -361,7 +361,7 @@ export class LogicAnalyzer {
                         issues.push({
                             type: 'architecture-violation',
                             severity: 'medium',
-                            message: `[Boundary Violation] 타 클러스터의 내부 구현체('${targetNode.data!.label}')에 직접 연결되었습니다. Bridge/Facade를 사용하세요.`,
+                            message: `[Boundary Violation] Directly connected to another cluster's internal implementation ('${targetNode.data!.label}'). Use a Bridge/Facade.`,
                             nodeIds: [edge.from, edge.to]
                         });
                     }
@@ -373,7 +373,7 @@ export class LogicAnalyzer {
                 issues.push({
                     type: 'architecture-violation',
                     severity: 'medium',
-                    message: `[Same Layer Policy] '${sourceNode.data!.label}' -> '${targetNode.data!.label}'. 동일 레이어 간 직접 호출이 제한되었습니다.`,
+                    message: `[Same Layer Policy] '${sourceNode.data!.label}' -> '${targetNode.data!.label}'. Direct calls within the same layer are restricted.`,
                     nodeIds: [edge.from, edge.to]
                 });
             }
@@ -382,11 +382,11 @@ export class LogicAnalyzer {
 
     private detectDeterministicViolations(nodes: Node[], edges: Edge[], issues: AnalysisIssue[]) {
         const rules = [
-            { keyword: 'virtual', type: 'virtual', message: 'Deterministic Violation: virtual 키워드 사용 금지 (VTable 오버헤드)' },
-            { keyword: 'malloc', type: 'allocation', message: 'Deterministic Violation: dynamic allocation (malloc) 금지' },
-            { keyword: 'new ', type: 'allocation', message: 'Deterministic Violation: dynamic allocation (new) 금지' },
-            { keyword: 'throw', type: 'exception', message: 'Deterministic Violation: exception handling (throw) 금지' },
-            { keyword: 'try', type: 'exception', message: 'Deterministic Violation: exception handling (try) 금지' }
+            { keyword: 'virtual', type: 'virtual', message: 'Deterministic Violation: virtual keyword not allowed (VTable overhead)' },
+            { keyword: 'malloc', type: 'allocation', message: 'Deterministic Violation: dynamic allocation (malloc) not allowed' },
+            { keyword: 'new ', type: 'allocation', message: 'Deterministic Violation: dynamic allocation (new) not allowed' },
+            { keyword: 'throw', type: 'exception', message: 'Deterministic Violation: exception handling (throw) not allowed' },
+            { keyword: 'try', type: 'exception', message: 'Deterministic Violation: exception handling (try) not allowed' }
         ];
 
         nodes.forEach(node => {
@@ -507,7 +507,7 @@ export class LogicAnalyzer {
                         issues.push({
                             type: 'warning',
                             severity: 'medium',
-                            message: `[SYNS-RULE-01] Principle Violation: '${cluster.label}' 클러스터가 너무 비대합니다. (Limit: 20 nodes)`,
+                            message: `[SYNS-RULE-01] Principle Violation: cluster '${cluster.label}' is too large. (Limit: 20 nodes)`,
                             nodeIds: cluster.children!.slice(0, 5)
                         });
                     }
@@ -526,7 +526,7 @@ export class LogicAnalyzer {
                         issues.push({
                             type: 'warning',
                             severity: 'low',
-                            message: `[SYNS-RULE-02] Principle Violation: '${node.data.label}' 노드에 플레이스홀더/TODO가 발견되었습니다.`,
+                            message: `[SYNS-RULE-02] Principle Violation: placeholder/TODO found in node '${node.data.label}'.`,
                             nodeIds: [node.id]
                         });
                     }
@@ -540,7 +540,7 @@ export class LogicAnalyzer {
                     issues.push({
                         type: 'warning',
                         severity: 'high',
-                        message: `[SYNS-RULE-03] Principle Violation: 너무 많은 제안 노드(${draftNodes.length}개)가 있습니다. 단계를 나누세요.`,
+                        message: `[SYNS-RULE-03] Principle Violation: too many draft nodes (${draftNodes.length}). Break the work into steps.`,
                         nodeIds: draftNodes.slice(0, 5).map(n => n.id)
                     });
                 }

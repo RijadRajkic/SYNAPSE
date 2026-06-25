@@ -2,7 +2,7 @@
     "name": "synapse-visual-architecture",
     "displayName": "SYNAPSE - Visual Architecture Engine",
     "description": "Visual architecture control engine for code outer-space visualization and design",
-    "version": "0.3.30",
+    "version": "0.3.32",
     "publisher": "synapse-team",
     "repository": {
         "type": "git",
@@ -74,6 +74,26 @@
                 "command": "synapse.openBlacklistConfig",
                 "title": "SYNAPSE: Configure Blacklist (SSOT)",
                 "icon": "$(gear)"
+            },
+            {
+                "command": "synapse.explainArchitecture",
+                "title": "SYNAPSE: Explain Architecture (AI)",
+                "icon": "$(sparkle)"
+            },
+            {
+                "command": "synapse.openChat",
+                "title": "SYNAPSE: Ask Your Codebase (AI)",
+                "icon": "$(comment-discussion)"
+            },
+            {
+                "command": "synapse.suggestRefactors",
+                "title": "SYNAPSE: Suggest Refactors (AI)",
+                "icon": "$(lightbulb)"
+            },
+            {
+                "command": "synapse.generateArchitectureDoc",
+                "title": "SYNAPSE: Generate ARCHITECTURE.md (AI)",
+                "icon": "$(file-add)"
             }
         ],
         "keybindings": [
@@ -155,6 +175,26 @@
                     "type": "boolean",
                     "default": false,
                     "description": "Automatically save prompts with a timestamp filename without asking for a title."
+                },
+                "synapse.privacy.allowChatExtraction": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "Allow SYNAPSE to read local AI chat history (VS Code chat sessions, clipboard) for its memory pipeline. Off by default for privacy."
+                },
+                "synapse.ai.cliPath": {
+                    "type": "string",
+                    "default": "",
+                    "description": "Path to the Claude CLI used for AI features. Leave blank to use 'claude' from PATH."
+                },
+                "synapse.ai.model": {
+                    "type": "string",
+                    "default": "",
+                    "description": "Optional Claude model alias for AI features (e.g. 'opus', 'sonnet'). Blank uses the CLI default."
+                },
+                "synapse.ai.maxNodes": {
+                    "type": "number",
+                    "default": 400,
+                    "description": "Maximum number of graph nodes (most-connected first) sent to Claude for analysis. Lower this for very large repos."
                 }
             }
         }
@@ -187,6 +227,7 @@
         "@types/vscode": "^1.80.0",
         "@typescript-eslint/eslint-plugin": "^6.0.0",
         "@typescript-eslint/parser": "^6.0.0",
+        "@vscode/vsce": "^3.9.2",
         "eslint": "^8.50.0",
         "jest": "^30.2.0",
         "ts-jest": "^29.4.6",

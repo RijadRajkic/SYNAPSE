@@ -12,123 +12,124 @@ const SYNAPSE_THEME = {
     },
 
     // Core Visual Elements
+    // Monochrome geometric glyphs (render in the node's color — no color emoji)
     ICONS: {
-        source: '📄',
-        gate: '⛩️',
-        service: '🤝',
-        processor: '⚙️',
-        data: '📋',
-        doc: '📚',
-        test: '🧪',
-        logic: '🧩',
-        folder: '📁',
-        external: '☁️',
-        ghost: '👻',
-        terminal: '🖨️',
+        source: '▢',
+        gate: '⊓',
+        service: '⇄',
+        processor: '⊛',
+        data: '▤',
+        doc: '❏',
+        test: '◉',
+        logic: '◈',
+        folder: '▣',
+        external: '◌',
+        ghost: '○',
+        terminal: '≡',
         loop: '↻',
-        decision: '◈',
-        output: '🖨️',
-        signal: '📡',
-        payload: '📊',
-        async: '🕒',
-        reference: '📝',
-        db: '🛢️',
-        fracture: '💥'
+        decision: '◇',
+        output: '⊳',
+        signal: '◈',
+        payload: '▦',
+        async: '◷',
+        reference: '❝',
+        db: '⊟',
+        fracture: '✦'
     },
 
     // Status Indicators
     STATUS: {
-        ACTIVE: { icon: '✅', border: '#83a598', color: '#1d2021' },
-        PROPOSED: { icon: '❓', border: '#fabd2f', color: '#1d2021' },
-        LOCKED: { icon: '🔒', border: '#ebdbb2', color: '#3c3836' },
-        GHOST: { icon: '👻', border: '#928374', color: '#282828' },
-        DELETED: { icon: '❌', border: '#282828', color: '#1d2021' },
-        WARNING: { icon: '⚠️', border: '#fb4934', color: '#1d2021' },
-        NECROSIS: { icon: '💀', border: '#fb4934', color: '#1d2021' },
-        TOMBSTONE: { icon: '🪦', border: '#1d2021', color: '#1d2021' },
-        ERROR: { icon: '❌', border: '#fb4934', color: '#fb4934' },
-        AI: { icon: '🤖', border: '#83a598', color: '#1d2021' },
-        MINE: { icon: '💣', border: '#fb4934', color: '#fb4934' },
-        DIRTY: { icon: '🔴', border: '#fb4934', color: '#fb4934' },
-        FRACTURE: { icon: '💥', border: '#d3869b', color: '#d3869b' },
+        ACTIVE: { icon: '✅', border: '#5AA9DE', color: '#0C0E13' },
+        PROPOSED: { icon: '❓', border: '#CBA96A', color: '#0C0E13' },
+        LOCKED: { icon: '🔒', border: '#ECEAE3', color: '#171B24' },
+        GHOST: { icon: '👻', border: '#767D8C', color: '#12151C' },
+        DELETED: { icon: '❌', border: '#12151C', color: '#0C0E13' },
+        WARNING: { icon: '⚠️', border: '#DD5E54', color: '#0C0E13' },
+        NECROSIS: { icon: '💀', border: '#DD5E54', color: '#0C0E13' },
+        TOMBSTONE: { icon: '🪦', border: '#0C0E13', color: '#0C0E13' },
+        ERROR: { icon: '❌', border: '#DD5E54', color: '#DD5E54' },
+        AI: { icon: '🤖', border: '#5AA9DE', color: '#0C0E13' },
+        MINE: { icon: '💣', border: '#DD5E54', color: '#DD5E54' },
+        DIRTY: { icon: '🔴', border: '#DD5E54', color: '#DD5E54' },
+        FRACTURE: { icon: '💥', border: '#C58FA8', color: '#C58FA8' },
         APPROVAL: { icon: '⚡' },
-        HIGH_DTR: { border: '#8a2be2', glow: '#8a2be2' }
+        HIGH_DTR: { border: '#9B8CE0', glow: '#9B8CE0' }
     },
 
     // Special States
     SPECIAL: {
-        BOTTLENECK: { color: '#fe8019', border: '#fe8019' },
-        ARCH_VIOLATION: { color: '#fabd2f', border: '#fabd2f' },
-        VIRTUAL_DEBUG: { color: '#83a598', border: '#83a598' },
-        HIGHLIGHTED: { color: '#fabd2f', border: '#fabd2f' }
+        BOTTLENECK: { color: '#C9874E', border: '#C9874E' },
+        ARCH_VIOLATION: { color: '#CBA96A', border: '#CBA96A' },
+        VIRTUAL_DEBUG: { color: '#5AA9DE', border: '#5AA9DE' },
+        HIGHLIGHTED: { color: '#CBA96A', border: '#CBA96A' }
     },
 
     // Detail View Styles
     DETAILS: {
-        DIVIDER: '#504945',
-        LOGIC: '#fabd2f',
-        DATA: '#83a598',
-        EXTERNAL: '#fe8019',
-        PROPOSED: '#a89984'
+        DIVIDER: '#272D3A',
+        LOGIC: '#CBA96A',
+        DATA: '#5AA9DE',
+        EXTERNAL: '#C9874E',
+        PROPOSED: '#AEB4C0'
     },
 
     // Flow Renderer Styles
     FLOW: {
-        TERMINAL: { bg: '#b8bb26', text: '#1d2021' },
-        PROCESS: { bg: '#3c3836', border: '#ebdbb2' },
-        DECISION: { bg: '#1d2021', border: '#fabd2f', text: '#fabd2f' },
+        TERMINAL: { bg: '#74B58C', text: '#0C0E13' },
+        PROCESS: { bg: '#171B24', border: '#ECEAE3' },
+        DECISION: { bg: '#0C0E13', border: '#CBA96A', text: '#CBA96A' },
         GROUP: { bg: 'rgba(250, 189, 47, 0.03)', border: 'rgba(250, 189, 47, 0.4)', text: 'rgba(250, 189, 47, 0.8)' },
         CONNECTION: {
-            DEFAULT: '#665c54',
-            API: '#8ec07c',
-            DB: '#d3869b',
-            LOOP: '#fe8019',
-            HIGHLIGHT: '#fabd2f'
+            DEFAULT: '#353D4D',
+            API: '#74B58C',
+            DB: '#C58FA8',
+            LOOP: '#C9874E',
+            HIGHLIGHT: '#CBA96A'
         }
     },
 
     // Node Type Styles
     TYPES: {
-        CONFIG: { color: '#076678', border: '#83a598', icon: '📋', lineWidth: 4 },
-        DATA:   { color: '#076678', border: '#83a598', icon: '📋', lineWidth: 4 },
-        EXTERNAL: { color: 'rgba(40, 40, 40, 0.7)', border: '#8ec07c', dash: [5, 5] },
-        SOURCE: { color: '#3c3836', border: '#a89984' }
+        CONFIG: { color: '#16303F', border: '#5AA9DE', icon: '▤', lineWidth: 4 },
+        DATA:   { color: '#16303F', border: '#5AA9DE', icon: '▤', lineWidth: 4 },
+        EXTERNAL: { color: 'rgba(40, 40, 40, 0.7)', border: '#74B58C', dash: [5, 5] },
+        SOURCE: { color: '#171B24', border: '#AEB4C0' }
     },
 
     // Edge Styles
     EDGES: {
-        DEPENDENCY: { color: '#ebdbb2', thickness: 2, icon: '🔗', dash: [] },
-        REFERENCE: { color: '#928374', thickness: 1.5, icon: '🔗', dash: [4, 4] },
-        DATA_FLOW: { color: '#83a598', thickness: 3, icon: '📊', dash: [] },
-        EVENT: { color: '#fe8019', thickness: 2, icon: '⚡', dash: [] },
-        CONDITIONAL: { color: '#d3869b', thickness: 1, icon: '❓', dash: [] },
-        ORIGIN: { color: '#d65d0e', thickness: 1.5, icon: '📍' },
-        API_CALL: { color: '#8ec07c', thickness: 2, icon: '🌐', dash: [4, 4] },
-        DB_QUERY: { color: '#d3869b', thickness: 3, icon: '🛢️', dash: [] },
-        LOOP: { color: '#fe8019', thickness: 2, icon: '🔁', dash: [2, 4] },
-        HIGHLIGHTED: { color: '#fabd2f', thickness: 5, icon: '➤', dash: [] }
+        DEPENDENCY: { color: '#ECEAE3', thickness: 2, icon: '🔗', dash: [] },
+        REFERENCE: { color: '#767D8C', thickness: 1.5, icon: '🔗', dash: [4, 4] },
+        DATA_FLOW: { color: '#5AA9DE', thickness: 3, icon: '📊', dash: [] },
+        EVENT: { color: '#C9874E', thickness: 2, icon: '⚡', dash: [] },
+        CONDITIONAL: { color: '#C58FA8', thickness: 1, icon: '❓', dash: [] },
+        ORIGIN: { color: '#C9874E', thickness: 1.5, icon: '📍' },
+        API_CALL: { color: '#74B58C', thickness: 2, icon: '🌐', dash: [4, 4] },
+        DB_QUERY: { color: '#C58FA8', thickness: 3, icon: '🛢️', dash: [] },
+        LOOP: { color: '#C9874E', thickness: 2, icon: '🔁', dash: [2, 4] },
+        HIGHLIGHTED: { color: '#CBA96A', thickness: 5, icon: '➤', dash: [] }
     },
 
     // Color Palette
     COLORS: {
-        GRID: '#333333',
-        BACKGROUND: '#1d2021',
-        TEXT: '#ebdbb2',
+        GRID: '#1A1F2B',
+        BACKGROUND: '#0C0E13',
+        TEXT: '#ECEAE3',
         ROLE: {
-            'Orchestrator (fan-out)': '#FF8C00',
-            'Controller (fan-in)':   '#4CAF50',
-            'Hub (high connectivity)': '#2196F3',
-            'Leaf node':         '#9E9E9E',
-            'Standard component': '#ebdbb2'
+            'Orchestrator (fan-out)': '#C9874E',
+            'Controller (fan-in)':   '#74B58C',
+            'Hub (high connectivity)': '#5AA9DE',
+            'Leaf node':         '#767D8C',
+            'Standard component': '#ECEAE3'
         }
     },
 
     // Special Visual States
     SPECIAL: {
-        VIRTUAL_DEBUG: { border: '#83a598', glow: 'rgba(131, 165, 152, 0.5)' },
-        BOTTLENECK: { border: '#fb4934' },
-        ARCH_VIOLATION: { border: '#fabd2f', glow: 'rgba(250, 189, 47, 0.4)' },
-        HIGHLIGHTED: { border: '#fabd2f', color: '#fabd2f' },
+        VIRTUAL_DEBUG: { border: '#5AA9DE', glow: 'rgba(131, 165, 152, 0.5)' },
+        BOTTLENECK: { border: '#DD5E54' },
+        ARCH_VIOLATION: { border: '#CBA96A', glow: 'rgba(250, 189, 47, 0.4)' },
+        HIGHLIGHTED: { border: '#CBA96A', color: '#CBA96A' },
         NECROSIS_GRADIENT: {
             start: '#000000',
             mid: 'rgba(138, 43, 226, 0.4)',
@@ -156,57 +157,57 @@ const SYNAPSE_THEME = {
 
     // UI Specific Colors & Layout
     UI: {
-        TOOLTIP: { bg: '#3c3836', text: '#ebdbb2', border: '#fabd2f' },
-        TOAST: { bg: '#282828', text: '#ebdbb2', success: '#b8bb26' },
-        PRESSURE: { safe: '#b8bb26', warning: '#fabd2f', critical: '#fb4934' },
-        STATS: { header: '#ebdbb2', label: '#a89984', error: '#fb4934', warning: '#fabd2f', fracture: '#d3869b' },
-        FPS: { high: '#b8bb26', mid: '#fabd2f', low: '#fb4934', webgl: '#83a598', cache: '#d3869b' },
-        MENU: { bg: '#3c3836', text: '#ebdbb2', hover: '#504945', border: '#fabd2f' },
+        TOOLTIP: { bg: '#171B24', text: '#ECEAE3', border: '#CBA96A' },
+        TOAST: { bg: '#12151C', text: '#ECEAE3', success: '#74B58C' },
+        PRESSURE: { safe: '#74B58C', warning: '#CBA96A', critical: '#DD5E54' },
+        STATS: { header: '#ECEAE3', label: '#AEB4C0', error: '#DD5E54', warning: '#CBA96A', fracture: '#C58FA8' },
+        FPS: { high: '#74B58C', mid: '#CBA96A', low: '#DD5E54', webgl: '#5AA9DE', cache: '#C58FA8' },
+        MENU: { bg: '#171B24', text: '#ECEAE3', hover: '#272D3A', border: '#CBA96A' },
         ICON_PLACEMENT: { x: 8, y: 8 }
     },
 
     // Node Detail Styles (Zoom > 1.5)
     DETAILS: {
-        DIVIDER: '#504945',
-        LABEL: '#ebdbb2',
-        VALUE: '#fabd2f'
+        DIVIDER: '#272D3A',
+        LABEL: '#ECEAE3',
+        VALUE: '#CBA96A'
     },
 
     // Color Palette (Master Tokens)
     COLORS: {
-        BACKGROUND: '#3c3836',
-        BG_DARK: '#282828',
-        BG_MEDIUM: '#504945',
-        BORDER: '#a89984',
-        TEXT: '#ebdbb2',
-        TEXT_MUTED: '#928374',
-        HIGHLIGHT: '#fabd2f',
-        SUCCESS: '#b8bb26',
-        ERROR: '#fb4934',
-        WARNING: '#fabd2f',
-        INFO: '#83a598',
-        GRID: '#333333',
+        BACKGROUND: '#171B24',
+        BG_DARK: '#12151C',
+        BG_MEDIUM: '#272D3A',
+        BORDER: '#AEB4C0',
+        TEXT: '#ECEAE3',
+        TEXT_MUTED: '#767D8C',
+        HIGHLIGHT: '#CBA96A',
+        SUCCESS: '#74B58C',
+        ERROR: '#DD5E54',
+        WARNING: '#CBA96A',
+        INFO: '#5AA9DE',
+        GRID: '#1A1F2B',
         ROLE: {
-            'Logic': '#83a598',
-            'Data': '#fabd2f',
-            'External': '#fe8019',
-            'Service': '#8ec07c',
-            'Leaf node': '#928374'
+            'Logic': '#5AA9DE',
+            'Data': '#CBA96A',
+            'External': '#C9874E',
+            'Service': '#74B58C',
+            'Leaf node': '#767D8C'
         }
     },
 
     // Validation Status Colors
     VALIDATION: {
-        VALID: '#b8bb26',
-        WARNING: '#fabd2f',
-        ERROR: '#fb4934',
-        AI: '#83a598'
+        VALID: '#74B58C',
+        WARNING: '#CBA96A',
+        ERROR: '#DD5E54',
+        AI: '#5AA9DE'
     },
 
     // Shader Normalized Colors (0.0 - 1.0)
     SHADERS: {
-        SELECTION: [0.98, 0.74, 0.18, 1.0], // #fabd2f
-        DTR_GLOW: [0.54, 0.17, 0.89, 1.0]   // #8a2be2
+        SELECTION: [0.98, 0.74, 0.18, 1.0], // #CBA96A
+        DTR_GLOW: [0.54, 0.17, 0.89, 1.0]   // #9B8CE0
     },
 
     // Semantic Mapping Helper
@@ -216,8 +217,8 @@ const SYNAPSE_THEME = {
 
         if (safeType === 'external') {
             if (fn.includes('api')) return SYNAPSE_THEME.ICONS.external;
-            if (fn.includes('db') || fn.includes('sql')) return '🗄️';
-            return '🌐';
+            if (fn.includes('db') || fn.includes('sql')) return '⊟';
+            return '◌';
         }
 
         if (fn.includes('atomic') || fn.includes('core') || fn.includes('entry') || (safeType === 'logic' && fn.includes('main'))) return SYNAPSE_THEME.STATUS.APPROVAL.icon; // ⚡ Atomic Logic
@@ -326,7 +327,7 @@ const SYNAPSE_THEME = {
         
         const style = mapping[type] || theme.EDGES.DEPENDENCY;
         return {
-            color: style.color || '#ebdbb2',
+            color: style.color || '#ECEAE3',
             thickness: style.thickness || 2,
             dash: style.dash || [],
             icon: style.icon || '➤'

@@ -42,14 +42,14 @@ export class GeminiParser {
             // AI를 사용하여 구조 분석 (현재는 간단한 패턴 매칭)
             const structure = this.analyzeContent(content);
 
-            console.log('✅ GEMINI.md 분석 완료');
-            console.log(`  - 폴더: ${structure.folders!.length}개`);
-            console.log(`  - 파일: ${structure.files!.length}개`);
-            console.log(`  - 의존성: ${structure.dependencies!.length}개`);
+            console.log('✅ GEMINI.md analysis complete');
+            console.log(`  - Folders: ${structure.folders!.length}`);
+            console.log(`  - Files: ${structure.files!.length}`);
+            console.log(`  - Dependencies: ${structure.dependencies!.length}`);
 
             return structure;
         } catch (error) {
-            console.error('❌ GEMINI.md 파싱 실패:', error);
+            console.error('❌ GEMINI.md parsing failed:', error);
             throw error;
         }
     }
@@ -95,7 +95,7 @@ export class GeminiParser {
             const principlesContent = principlesSection.split(boundaryRegex)[0];
             return this.extractFromLines(principlesContent);
         } catch (error) {
-            console.error('❌ Principles 추출 실패:', error);
+            console.error('❌ Principles extraction failed:', error);
             return [];
         }
     }
@@ -114,7 +114,7 @@ export class GeminiParser {
             }
         });
         
-        console.log(`✅ GEMINI.md에서 ${principles.length}개의 원칙 추출 완료`);
+        console.log(`✅ Extracted ${principles.length} principles from GEMINI.md`);
         return principles;
     }
 
@@ -262,14 +262,14 @@ export class GeminiParser {
         projectRoot: string,
         structure: ProjectStructure
     ): Promise<void> {
-        console.log('📁 프로젝트 구조 생성 중...');
+        console.log('📁 Creating project structure...');
 
         // 폴더 생성
         for (const folder of structure.folders!) {
             const folderPath = path.join(projectRoot, folder);
             if (!fs.existsSync(folderPath)) {
                 fs.mkdirSync(folderPath, { recursive: true });
-                console.log(`  ✓ 폴더 생성: ${folder}`);
+                console.log(`  ✓ Created folder: ${folder}`);
             }
         }
 
@@ -287,11 +287,11 @@ export class GeminiParser {
             if (!fs.existsSync(filePath)) {
                 const template = this.getFileTemplate(file.type, file.path);
                 fs.writeFileSync(filePath, template, 'utf-8');
-                console.log(`  ✓ 파일 생성: ${file.path}`);
+                console.log(`  ✓ Created file: ${file.path}`);
             }
         }
 
-        console.log('✅ 프로젝트 구조 생성 완료');
+        console.log('✅ Project structure creation complete');
     }
 
     /**

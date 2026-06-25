@@ -11,8 +11,8 @@ async function main() {
     const args = process.argv.slice(2);
 
     if (args.length === 0) {
-        console.log('사용법: synapse-bootstrap <GEMINI.md 경로> [프로젝트 루트]');
-        console.log('예시: synapse-bootstrap ./GEMINI.md ./my-project');
+        console.log('Usage: synapse-bootstrap <GEMINI.md path> [project root]');
+        console.log('Example: synapse-bootstrap ./GEMINI.md ./my-project');
         process.exit(1);
     }
 
@@ -23,14 +23,14 @@ async function main() {
     const result = await engine.bootstrap(geminiMdPath, projectRoot, true);
 
     if (result.success) {
-        console.log('\n🎉 프로젝트 초기화 완료!');
-        console.log('\n다음 단계:');
-        console.log('  1. VS Code에서 프로젝트 열기');
-        console.log('  2. SYNAPSE 확장 실행');
-        console.log('  3. 캔버스에서 노드 확인 및 승인');
+        console.log('\n🎉 Project initialization complete!');
+        console.log('\nNext steps:');
+        console.log('  1. Open the project in VS Code');
+        console.log('  2. Run the SYNAPSE extension');
+        console.log('  3. Review and approve nodes on the canvas');
         process.exit(0);
     } else {
-        console.error('\n❌ 초기화 실패:', result.error);
+        console.error('\n❌ Initialization failed:', result.error);
         process.exit(1);
     }
 }
