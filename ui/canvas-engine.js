@@ -5295,9 +5295,8 @@ class CanvasEngine {
         const width = maxX - minX;
         const height = maxY - minY;
 
-        // 캔버스에 맞게 줌 조정
-        // Padding 100px
-        const padding = 100;
+        // Fit the graph into the visible canvas with a comfortable margin.
+        const padding = 64;
         const availableWidth = this.canvas.clientWidth - padding;
         const availableHeight = this.canvas.clientHeight - padding;
 
