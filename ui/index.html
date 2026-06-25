@@ -1166,6 +1166,39 @@
         }
         .rail-hub-empty { font-size: var(--text-sm); color: var(--gn-fg-2); padding: var(--space-2); }
 
+        /* DTR / Inference Pressure docked as a rail section (was a floating window) */
+        #dtr-controller.dtr-in-rail {
+            position: static !important;
+            inset: auto !important;
+            left: auto !important; top: auto !important; right: auto !important; bottom: auto !important;
+            width: auto !important;
+            margin: var(--space-5) 0 0 !important;
+            padding: var(--space-4) 0 0 !important;
+            background: transparent !important;
+            backdrop-filter: none !important;
+            border: none !important;
+            border-top: 1px solid var(--gn-line) !important;
+            border-radius: 0 !important;
+            box-shadow: none !important;
+            z-index: auto !important;
+            transition: none !important;
+            cursor: default !important;
+        }
+        #dtr-controller.dtr-in-rail:hover { transform: none !important; border-color: var(--gn-line) !important; }
+        #dtr-controller.dtr-in-rail .dtr-header { cursor: default !important; margin-bottom: var(--space-3); }
+        #dtr-controller.dtr-in-rail .dtr-label {
+            font-size: var(--text-xs);
+            font-weight: 600;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--gn-fg-2);
+        }
+        #dtr-controller.dtr-in-rail .dtr-value { color: var(--gn-aegean); font-size: var(--text-xl); }
+        #dtr-controller.dtr-in-rail .dtr-gauge-container { margin-bottom: var(--space-4); height: 6px; }
+        #dtr-controller.dtr-in-rail .dtr-stats { font-size: var(--text-xs); }
+        #dtr-controller.dtr-in-rail .dtr-stat-val { color: var(--gn-fg-0); }
+        #dtr-controller.dtr-in-rail #dtr-node-label { color: var(--gn-fg-1) !important; }
+
         /* Neutralize the docked panes' absolute positioning + base visibility */
         #right-rail .rail-pane {
             position: relative !important;
@@ -2387,7 +2420,7 @@ Please wait until harvesting completes.</p>
             makeDraggable('context-vault-panel', 'context-vault-header-drag');
             makeDraggable('docs-shelf-panel', 'docs-shelf-header-drag');
             makeDraggable('phase-overlay', 'phase-overlay'); // [v0.3.1_zz] Status window draggable
-            makeDraggable('dtr-controller', 'dtr-controller'); // [v0.3.1_zz] Inference window draggable too
+            // [UI-RAIL] DTR / Inference Pressure is now docked in the right rail — not a floating window.
             // [UI-RAIL] layer-controller is now docked in the right rail — not draggable.
             // makeDraggable('layer-controller', 'layer-controller-header'); // [v0.3.1_zz] Layer controller draggable
 
@@ -3408,6 +3441,22 @@ Please wait until harvesting completes.</p>
                 if (eng) { eng.resizeCanvas && eng.resizeCanvas(); eng.fitView && eng.fitView(); }
             }, 220);
         });
+
+        // Dock the Inference Pressure (DTR) controller into the rail instead of
+        // floating it over the canvas. Reuses the original element + IDs, so all
+        // existing DTR logic (gauge, slider, THINK@N) keeps working unchanged.
+        (function dockDtr(tries) {
+            var dtr = document.getElementById('dtr-controller');
+            var ov = document.getElementById('rail-overview');
+            if (dtr && ov && ov.parentNode) {
+                if (!dtr.classList.contains('dtr-in-rail')) {
+                    dtr.classList.add('dtr-in-rail');
+                    ov.parentNode.insertBefore(dtr, ov);
+                }
+                return;
+            }
+            if (tries > 0) setTimeout(function () { dockDtr(tries - 1); }, 400);
+        })(15);
         document.addEventListener('click', function (e) {
             var t = e.target.closest && e.target.closest('.rail-tab');
             if (t && /layers/i.test(t.textContent)) setTimeout(update, 60);

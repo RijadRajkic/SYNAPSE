@@ -6611,7 +6611,7 @@ class CanvasEngine {
             if (!node.data.intelligence) node.data.intelligence = {};
             node.data.intelligence.dtr = newDTR;
             this._updateDTRDisplay(newDTR, (node.data && node.data.label) ? node.data.label : node.id);
-            vscode.postMessage({ command: 'updateNodeDTR', nodeId: node.id, dtr: newDTR });
+            if (typeof vscode !== 'undefined') vscode.postMessage({ command: 'updateNodeDTR', nodeId: node.id, dtr: newDTR });
             this.render();
         };
         slider.addEventListener('input', this._dtrSliderHandler);
