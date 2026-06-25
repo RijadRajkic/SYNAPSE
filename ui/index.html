@@ -652,16 +652,16 @@
 
         /* DTR Floating Valve Controller */
         #dtr-controller {
-            position: absolute;
-            top: 20px;
-            right: 20px;
-            background: rgba(40, 40, 40, 0.85);
+            position: fixed;
+            top: 94px;
+            right: 312px;
+            background: rgba(40, 40, 40, 0.92);
             backdrop-filter: blur(10px);
             border: 1px solid var(--border);
-            border-radius: 12px;
-            padding: 15px;
-            width: 220px;
-            z-index: 100;
+            border-radius: 10px;
+            padding: 10px 12px;
+            width: 188px;
+            z-index: 140;
             box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
             transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
         }
@@ -875,6 +875,73 @@
         #connection-panel-header:active,
         #server-panel-header:active {
             cursor: grabbing;
+        }
+
+        /* === Right Rail (docks Layers/Connection/Server/Accounts panels) === */
+        #right-rail {
+            position: fixed;
+            top: 86px;
+            right: 0;
+            bottom: 28px;
+            width: 300px;
+            display: flex;
+            flex-direction: column;
+            background: var(--bg-panel, #282828);
+            border-left: 1px solid var(--border, #3c3836);
+            z-index: 150;
+        }
+
+        #rail-tabs {
+            display: flex;
+            border-bottom: 1px solid var(--border, #3c3836);
+        }
+
+        .rail-tab {
+            flex: 1;
+            padding: 8px 6px;
+            background: transparent;
+            color: var(--fg-dim, #a89984);
+            border: none;
+            border-bottom: 2px solid transparent;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        .rail-tab.active {
+            color: var(--fg-main, #ebdbb2);
+            border-bottom-color: var(--accent, #b8bb26);
+        }
+
+        .rail-tab:hover {
+            background: var(--hover, #504945);
+        }
+
+        #rail-body {
+            flex: 1;
+            overflow-y: auto;
+            padding: 10px;
+        }
+
+        /* Neutralize the docked panes' absolute positioning + base visibility */
+        #right-rail .rail-pane {
+            position: relative !important;
+            inset: auto !important;
+            left: auto !important;
+            right: auto !important;
+            top: auto !important;
+            bottom: auto !important;
+            width: 100% !important;
+            box-shadow: none !important;
+            margin: 0 !important;
+            background: transparent !important;
+            backdrop-filter: none !important;
+            border: none !important;
+            border-radius: 0 !important;
+            display: none !important;
+        }
+
+        #right-rail .rail-pane.rail-active {
+            display: flex !important;
         }
 
         .conn-row {
@@ -1236,29 +1303,20 @@ Please wait until harvesting completes.</p>
             </div>
         </div>
 
-        <!-- System Menu -->
+        <!-- [UI-RAIL] More Menu: consolidates System + Protocol + SSH to slim the toolbar -->
         <div class="dropdown">
-            <div class="menu-label">⚙️ System</div>
+            <div class="menu-label">⚙️ More</div>
             <div class="dropdown-content">
+                <div style="padding: 5px 10px; font-size: 10px; color: var(--fg-dim); text-transform: uppercase; font-weight: bold;">System</div>
                 <button class="btn" id="btn-reset-state" title="Reset project_state.json to an empty state" style="color: #d3869b;">🔄 Reset State</button>
                 <button class="btn" id="btn-animate" title="Toggle Edge Animations">🎬 Animation: On</button>
-            </div>
-        </div>
-
-        <!-- Protocol Menu -->
-        <div class="dropdown">
-            <div class="menu-label">⚖️ Protocol</div>
-            <div class="dropdown-content">
+                <div class="menu-divider"></div>
+                <div style="padding: 5px 10px; font-size: 10px; color: var(--fg-dim); text-transform: uppercase; font-weight: bold;">Protocol</div>
                 <button class="btn" id="btn-rules" title="View Architecture Rules">Rules.md</button>
                 <button class="btn" id="btn-master-hub" title="Open Master Hub (Architecture.md)">Architecture.md</button>
                 <button class="btn" id="btn-modular-specs" title="Open Modular Specs">Modular Specs</button>
-            </div>
-        </div>
-
-        <!-- SSH Menu -->
-        <div class="dropdown">
-            <div class="menu-label">🔌 SSH</div>
-            <div class="dropdown-content">
+                <div class="menu-divider"></div>
+                <div style="padding: 5px 10px; font-size: 10px; color: var(--fg-dim); text-transform: uppercase; font-weight: bold;">SSH</div>
                 <button class="btn" id="btn-ssh-start-server" title="Open the server management panel to start or stop the master server.">Start Server</button>
                 <button class="btn" id="btn-ssh-connect" title="Open the remote server panel to connect to another master server.">Connect to Server</button>
                 <button class="btn" id="btn-ssh-manage-accounts" title="Open the account management panel to create or manage users.">Manage Accounts</button>
@@ -1989,7 +2047,8 @@ Please wait until harvesting completes.</p>
             makeDraggable('docs-shelf-panel', 'docs-shelf-header-drag');
             makeDraggable('phase-overlay', 'phase-overlay'); // [v0.3.1_zz] Status window draggable
             makeDraggable('dtr-controller', 'dtr-controller'); // [v0.3.1_zz] Inference window draggable too
-            makeDraggable('layer-controller', 'layer-controller-header'); // [v0.3.1_zz] Layer controller draggable
+            // [UI-RAIL] layer-controller is now docked in the right rail — not draggable.
+            // makeDraggable('layer-controller', 'layer-controller-header'); // [v0.3.1_zz] Layer controller draggable
 
             // [v0.2.20 Fix] Explicit wheel scroll support for panels (VS Code webview workaround)
             // Without this, fixed panels may not receive native scroll events properly
@@ -2108,7 +2167,7 @@ Please wait until harvesting completes.</p>
             // SSH menu "Connect to Server" → toggle panel
             document.getElementById('btn-ssh-connect')?.addEventListener('click', (e) => {
                 e.stopPropagation();
-                window.connPanel.classList.toggle('visible');
+                window.selectRailTab && window.selectRailTab('connect');
             });
 
             // Close panel
@@ -2228,13 +2287,16 @@ Please wait until harvesting completes.</p>
             });
 
             // The Host field is entered manually by the user (the VSCode WebView hostname is an internal identifier and meaningless)
-            document.getElementById('srv-host').textContent = window.connHost.value || 'Input required';
+            // [UI-RAIL] null-safe: this previously threw and aborted the rest of the init block.
+            const _srvHostEl = document.getElementById('srv-host');
+            if (_srvHostEl) _srvHostEl.textContent = (window.connHost && window.connHost.value) || 'Input required';
 
             // Restore saved connection
             window.loadConnState();
 
             // connection panel draggable
-            makeDraggable('connection-panel', 'connection-panel-header');
+            // [UI-RAIL] docked in the right rail — not draggable.
+            // makeDraggable('connection-panel', 'connection-panel-header');
 
             // === Server Panel (UI-2) ===
             const srvPanel = document.getElementById('server-panel');
@@ -2254,7 +2316,7 @@ Please wait until harvesting completes.</p>
             // SSH "Start Server" → toggle panel
             document.getElementById('btn-ssh-start-server')?.addEventListener('click', (e) => {
                 e.stopPropagation();
-                srvPanel.classList.toggle('visible');
+                window.selectRailTab && window.selectRailTab('server');
             });
 
             // Close panel
@@ -2274,8 +2336,8 @@ Please wait until harvesting completes.</p>
                 setSrvStatus('connecting', 'Checking...');
 
                 function pollHealth() {
-                    const host = window.connHost.value || 'localhost';
-                    const port = window.connPort.value || '3000';
+                    const host = (window.connHost && window.connHost.value) || 'localhost';
+                    const port = (window.connPort && window.connPort.value) || '3000';
                     fetch('http://' + host + ':' + port + '/health')
                         .then(r => r.json())
                         .then(data => {
@@ -2336,7 +2398,8 @@ Please wait until harvesting completes.</p>
             }
 
             // server panel draggable
-            makeDraggable('server-panel', 'server-panel-header');
+            // [UI-RAIL] docked in the right rail — not draggable.
+            // makeDraggable('server-panel', 'server-panel-header');
 
             // === Account Panel ===
             const accountPanel = document.getElementById('account-panel');
@@ -2346,10 +2409,8 @@ Please wait until harvesting completes.</p>
             // Open
             document.getElementById('btn-ssh-manage-accounts')?.addEventListener('click', (e) => {
                 e.stopPropagation();
-                accountPanel.classList.toggle('visible');
-                if (accountPanel.classList.contains('visible')) {
-                    loadAccountsUI();
-                }
+                window.selectRailTab && window.selectRailTab('accounts');
+                loadAccountsUI();
             });
 
             // Close
@@ -2739,7 +2800,56 @@ Please wait until harvesting completes.</p>
             });
 
             // account panel draggable
-            makeDraggable('account-panel', 'account-panel-header');
+            // [UI-RAIL] Docked into the right rail — dragging it out is wrong.
+            // makeDraggable('account-panel', 'account-panel-header');
+
+            // === [UI-RAIL] Dock the four colliding panels into a right rail with tabs ===
+            (function buildRightRail() {
+                if (document.getElementById('right-rail')) return; // idempotent
+
+                const rail = document.createElement('div');
+                rail.id = 'right-rail';
+                const tabs = document.createElement('div');
+                tabs.id = 'rail-tabs';
+                const body = document.createElement('div');
+                body.id = 'rail-body';
+                rail.appendChild(tabs);
+                rail.appendChild(body);
+                document.body.appendChild(rail);
+
+                const PANES = [
+                    ['layers', 'Layers', 'layer-controller'],
+                    ['connect', 'Connection', 'connection-panel'],
+                    ['server', 'Server', 'server-panel'],
+                    ['accounts', 'Accounts', 'account-panel'],
+                ];
+
+                PANES.forEach(([key, label, id]) => {
+                    const el = document.getElementById(id);
+                    if (!el) { console.warn('[UI-RAIL] missing pane:', id); return; }
+                    body.appendChild(el); // re-parent; keeps every id + handler intact
+                    el.classList.add('rail-pane');
+                    el.dataset.railKey = key;
+
+                    const tab = document.createElement('button');
+                    tab.className = 'rail-tab';
+                    tab.dataset.railKey = key;
+                    tab.textContent = label;
+                    tab.addEventListener('click', () => window.selectRailTab(key));
+                    tabs.appendChild(tab);
+                });
+
+                window.selectRailTab = function (key) {
+                    document.querySelectorAll('#right-rail .rail-pane').forEach(p => {
+                        p.classList.toggle('rail-active', p.dataset.railKey === key);
+                    });
+                    document.querySelectorAll('#right-rail .rail-tab').forEach(t => {
+                        t.classList.toggle('active', t.dataset.railKey === key);
+                    });
+                };
+
+                window.selectRailTab('layers');
+            })();
         });
     </script>
     <!-- Layer Controller -->
