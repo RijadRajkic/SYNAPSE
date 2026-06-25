@@ -4025,7 +4025,7 @@ class CanvasEngine {
                 // [v0.3.22.12] Bind identity sample immediately
                 if (!srcStats.representatives[tgtGroup]) srcStats.representatives[tgtGroup] = [];
                 if (srcStats.representatives[tgtGroup].length < 5) {
-                    const icon = this.getTheme()?.getNodeIcon(tgtNode.type, tgtNode.data?.file || '') || '📄';
+                    const icon = this.getTheme()?.getNodeIcon(tgtNode.type, tgtNode.data?.file || '') || '▢';
                     const name = tgtNode.data?.label || (tgtNode.id.includes('/') ? tgtNode.id.split('/').pop() : tgtNode.id);
                     const label = `${icon} ${name}`;
                     if (!srcStats.representatives[tgtGroup].includes(label)) srcStats.representatives[tgtGroup].push(label);
@@ -4042,7 +4042,7 @@ class CanvasEngine {
                 // [v0.3.22.12] Bind identity sample immediately
                 if (!tgtStats.representatives[srcGroup]) tgtStats.representatives[srcGroup] = [];
                 if (tgtStats.representatives[srcGroup].length < 5) {
-                    const icon = this.getTheme()?.getNodeIcon(srcNode.type, srcNode.data?.file || '') || '📄';
+                    const icon = this.getTheme()?.getNodeIcon(srcNode.type, srcNode.data?.file || '') || '▢';
                     const name = srcNode.data?.label || (srcNode.id.includes('/') ? srcNode.id.split('/').pop() : srcNode.id);
                     const label = `${icon} ${name}`;
                     if (!tgtStats.representatives[srcGroup].includes(label)) tgtStats.representatives[srcGroup].push(label);
@@ -7108,7 +7108,7 @@ class CanvasEngine {
         return {
             borderColor: '#AEB4C0',
             bgColor: node.data?.color || '#171B24',
-            icon: '📄',
+            icon: '▢',
             lineWidth: 2,
             shape: 'box',
             opacity: 0.98,

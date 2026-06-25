@@ -12,28 +12,29 @@ const SYNAPSE_THEME = {
     },
 
     // Core Visual Elements
+    // Monochrome geometric glyphs (render in the node's color — no color emoji)
     ICONS: {
-        source: '📄',
-        gate: '⛩️',
-        service: '🤝',
-        processor: '⚙️',
-        data: '📋',
-        doc: '📚',
-        test: '🧪',
-        logic: '🧩',
-        folder: '📁',
-        external: '☁️',
-        ghost: '👻',
-        terminal: '🖨️',
+        source: '▢',
+        gate: '⊓',
+        service: '⇄',
+        processor: '⊛',
+        data: '▤',
+        doc: '❏',
+        test: '◉',
+        logic: '◈',
+        folder: '▣',
+        external: '◌',
+        ghost: '○',
+        terminal: '≡',
         loop: '↻',
-        decision: '◈',
-        output: '🖨️',
-        signal: '📡',
-        payload: '📊',
-        async: '🕒',
-        reference: '📝',
-        db: '🛢️',
-        fracture: '💥'
+        decision: '◇',
+        output: '⊳',
+        signal: '◈',
+        payload: '▦',
+        async: '◷',
+        reference: '❝',
+        db: '⊟',
+        fracture: '✦'
     },
 
     // Status Indicators
@@ -89,8 +90,8 @@ const SYNAPSE_THEME = {
 
     // Node Type Styles
     TYPES: {
-        CONFIG: { color: '#16303F', border: '#5AA9DE', icon: '📋', lineWidth: 4 },
-        DATA:   { color: '#16303F', border: '#5AA9DE', icon: '📋', lineWidth: 4 },
+        CONFIG: { color: '#16303F', border: '#5AA9DE', icon: '▤', lineWidth: 4 },
+        DATA:   { color: '#16303F', border: '#5AA9DE', icon: '▤', lineWidth: 4 },
         EXTERNAL: { color: 'rgba(40, 40, 40, 0.7)', border: '#74B58C', dash: [5, 5] },
         SOURCE: { color: '#171B24', border: '#AEB4C0' }
     },
@@ -216,8 +217,8 @@ const SYNAPSE_THEME = {
 
         if (safeType === 'external') {
             if (fn.includes('api')) return SYNAPSE_THEME.ICONS.external;
-            if (fn.includes('db') || fn.includes('sql')) return '🗄️';
-            return '🌐';
+            if (fn.includes('db') || fn.includes('sql')) return '⊟';
+            return '◌';
         }
 
         if (fn.includes('atomic') || fn.includes('core') || fn.includes('entry') || (safeType === 'logic' && fn.includes('main'))) return SYNAPSE_THEME.STATUS.APPROVAL.icon; // ⚡ Atomic Logic
